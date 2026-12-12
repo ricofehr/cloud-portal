@@ -1,0 +1,70 @@
+# A stand-in identity provider for the chart install test: it serves only the OpenID Connect
+# discovery document, which is all the portal needs to report ready. Nobody can sign in with it.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: idp
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: discovery
+  namespace: idp
+data:
+  openid-configuration: |
+    {
+      "issuer": "http://idp.idp.svc/realms/cloud",
+      "authorization_endpoint": "http://idp.idp.svc/realms/cloud/auth",
+      "token_endpoint": "http://idp.idp.svc/realms/cloud/token",
+      "jwks_uri": "http://idp.idp.svc/realms/cloud/keys",
+      "end_session_endpoint": "http://idp.idp.svc/realms/cloud/logout",
+      "id_token_signing_alg_values_supported": ["RS256"]
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: idp
+  namespace: idp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: idp
+  template:
+    metadata:
+      labels:
+        app: idp
+    spec:
+      containers:
+        - name: idp
+          image: python:3.13-alpine@sha256:b47659d21a60135f52f162f9a9234784dcef99bdbaf6cd57c8486bfd0eddb29d
+          command: ["python", "-m", "http.server", "8080", "--directory", "/srv"]
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /realms/cloud/.well-known/openid-configuration
+              port: 8080
+          volumeMounts:
+            - name: discovery
+              mountPath: /srv
+      volumes:
+        - name: discovery
+          configMap:
+            name: discovery
+            items:
+              - key: openid-configuration
+                path: realms/cloud/.well-known/openid-configuration
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: idp
+  namespace: idp
+spec:
+  selector:
+    app: idp
+  ports:
+    - port: 80
+      targetPort: 8080

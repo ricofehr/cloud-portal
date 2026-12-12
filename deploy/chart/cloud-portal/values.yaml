@@ -1,0 +1,65 @@
+image:
+  repository: ghcr.io/example/cloud-portal
+  # Defaults to the chart's appVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+# Public address of the portal, e.g. https://console.example.com. Required. It is the origin
+# the identity provider redirects back to (<externalURL>/auth/callback) and the host exposed below.
+externalURL: ""
+
+gateway:
+  # Address of the cloud-in-k8s gateway, usually its in-cluster Service. Required.
+  url: ""
+  # How long to wait for the gateway to start answering a call.
+  timeout: 30s
+
+oidc:
+  # Issuer of the OpenID Connect provider, e.g. https://idp.example.com/realms/cloud. Required.
+  issuerURL: ""
+  # Confidential client registered for the portal at the provider. Required.
+  clientID: ""
+  # Secret holding the client secret. Required; the chart never takes the secret as a value.
+  existingSecret:
+    name: ""
+    key: client-secret
+
+federation:
+  # Workforce pool provider registered in cloud-in-k8s for the identity provider above. Required:
+  # //iam.googleapis.com/locations/global/workforcePools/<pool>/providers/<provider>
+  audience: ""
+
+session:
+  # A session ends after this long without a request, and at the latest after maxLifetime.
+  idleTimeout: 1h
+  maxLifetime: 8h
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 32Mi
+  limits:
+    memory: 128Mi
+
+podAnnotations: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+exposure:
+  # none | ingress | httpRoute
+  type: none
+  ingress:
+    className: ""
+    annotations: {}
+    tls:
+      enabled: true
+      # Defaults to <release>-tls.
+      secretName: ""
+      # When set, cert-manager issues the certificate from this ClusterIssuer.
+      clusterIssuer: ""
+  httpRoute:
+    # Gateways to attach to, e.g. [{name: public, namespace: gateway-system}].
+    parentRefs: []

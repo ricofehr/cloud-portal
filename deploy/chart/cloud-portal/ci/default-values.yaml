@@ -1,0 +1,10 @@
+externalURL: https://console.example.com
+gateway:
+  url: http://cloud-in-k8s-gateway.cloud-in-k8s.svc
+oidc:
+  issuerURL: https://idp.example.com/realms/cloud
+  clientID: cloud-portal
+  existingSecret:
+    name: cloud-portal-oidc
+federation:
+  audience: //iam.googleapis.com/locations/global/workforcePools/people/providers/idp

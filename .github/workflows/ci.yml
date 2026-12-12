@@ -1,0 +1,156 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GOLANGCI_LINT_VERSION: v2.15.0
+  KUBECONFORM_VERSION: v0.8.0
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  backend:
+    name: backend lint and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        with:
+          version: ${{ env.GOLANGCI_LINT_VERSION }}
+          install-only: true
+      - name: Lint
+        run: make lint-go
+      - name: Tests
+        run: make test-go
+
+  web:
+    name: console lint, tests and generated types
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install
+        run: npm --prefix web ci
+      - name: Generated API types are up to date
+        run: |
+          make api-types
+          git diff --exit-code -- web/src/api/schema.d.ts || {
+            echo "::error::web/src/api/schema.d.ts is stale: run 'make api-types' and commit the result"
+            exit 1
+          }
+      - name: Lint
+        run: make lint-web
+      - name: Tests
+        run: make test-web
+      - name: Build
+        run: npm --prefix web run build
+
+  chart:
+    name: chart
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Install kubeconform
+        run: go install "github.com/yannh/kubeconform/cmd/kubeconform@${KUBECONFORM_VERSION}"
+      - name: Lint and validate
+        run: make chart-lint
+
+  image:
+    name: image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: docker build -t "${IMAGE}:${GITHUB_SHA}" .
+      - name: The image serves the console with a read-only root filesystem
+        run: |
+          echo "placeholder-secret" > "${RUNNER_TEMP}/client-secret"
+          chmod 0644 "${RUNNER_TEMP}/client-secret"
+          docker run --detach --name portal --read-only --publish 8080:8080 \
+            --volume "${RUNNER_TEMP}/client-secret:/etc/portal/oidc/client-secret:ro" \
+            --env PORTAL_EXTERNAL_URL=http://127.0.0.1:8080 \
+            --env PORTAL_GATEWAY_URL=http://gateway.invalid \
+            --env PORTAL_OIDC_ISSUER_URL=http://idp.invalid/realms/cloud \
+            --env PORTAL_OIDC_CLIENT_ID=cloud-portal \
+            --env PORTAL_OIDC_CLIENT_SECRET_FILE=/etc/portal/oidc/client-secret \
+            --env PORTAL_FEDERATION_AUDIENCE=//iam.googleapis.com/locations/global/workforcePools/people/providers/idp \
+            "${IMAGE}:${GITHUB_SHA}"
+          curl --fail --silent --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/healthz
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/api/iam/v1/roles)" = 401
+          grep --quiet '<div id="root">' <<<"$(curl --fail --silent http://127.0.0.1:8080/iam)"
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/readyz)" = 503
+          test "$(docker inspect --format '{{.Config.User}}' portal)" = "65532:65532"
+      - name: Logs on failure
+        if: failure()
+        run: docker logs portal || true
+
+  install:
+    name: chart install on kind
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Shell script
+        run: shellcheck test/chart/install.sh
+      - name: Build the image
+        run: docker build -t "${IMAGE}:${GITHUB_SHA}" .
+      - name: Create the cluster and load the image
+        run: |
+          kind create cluster --wait 120s
+          kind load docker-image "${IMAGE}:${GITHUB_SHA}"
+      - name: Install under the restricted Pod Security Standard and probe through the Service
+        run: test/chart/install.sh "${IMAGE}" "${GITHUB_SHA}"
+      - name: State on failure
+        if: failure()
+        run: |
+          kubectl get pods --all-namespaces --output wide || true
+          kubectl --namespace cloud-portal describe deployment,replicaset,pod || true
+          kubectl --namespace cloud-portal logs --selector app.kubernetes.io/name=cloud-portal --tail=200 || true
+
+  publish:
+    name: publish the image
+    if: github.event_name == 'push'
+    needs: [backend, web, chart, image, install]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and push
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          docker login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin <<<"${REGISTRY_TOKEN}"
+          docker build -t "${IMAGE}:${GITHUB_SHA}" .
+          docker push "${IMAGE}:${GITHUB_SHA}"
