@@ -69,7 +69,7 @@ Gateway API route, and an Argo CD example, is in [docs/install.md](docs/install.
 
 ## Development
 
-Requirements: Go 1.27, Node.js 24, `golangci-lint`, `helm`, `kubeconform`.
+Requirements: Go 1.27, Node.js 26, `golangci-lint`, `helm`, `kubeconform`.
 
 ```sh
 make build        # console, then the binary embedding it: bin/portal

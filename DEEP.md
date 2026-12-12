@@ -355,13 +355,13 @@ No web framework, no ORM, no database.
 
 | Technology | Version | Used for |
 |---|---|---|
-| TypeScript | 5.9 | Everything, in strict mode. |
+| TypeScript | 6.0 | Everything, in strict mode. |
 | React | 19 | The user interface. |
 | Vite | 8 | Development server (proxying `/api` and `/auth` to the portal) and production build. |
 | MUI (`@mui/material`, `@mui/icons-material`) with Emotion | 9 / 11 | Components and theme, in the Material style of the Google Cloud console. |
 | React Router | 8 | Routing, built from the service registry. |
 | TanStack Query | 5 | Server state: caching, invalidation, polling. |
-| `openapi-typescript` | 7 | Generates `schema.d.ts` from the API description. |
+| `openapi-typescript` | 7 | Generates `schema.d.ts` from the API description. It declares support for TypeScript 5 only; an npm override makes it use the project's compiler, and CI checks its output is unchanged. |
 | Vitest, Testing Library, `user-event`, jsdom | 5 / 16 / 14 / 31 | Component and hook tests. |
 | MSW | 3 | The fake backend of the tests. |
 | ESLint with `typescript-eslint` and `react-hooks` | 10 / 8 / 7 | Linting, with no warning allowed. |
