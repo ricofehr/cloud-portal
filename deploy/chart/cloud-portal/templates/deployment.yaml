@@ -1,0 +1,103 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "cloud-portal.name" . }}
+  labels:
+    {{- include "cloud-portal.labels" . | nindent 4 }}
+spec:
+  # Sessions live in the memory of the one replica; a second replica would not know them.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "cloud-portal.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "cloud-portal.labels" . | nindent 8 }}
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      serviceAccountName: {{ include "cloud-portal.name" . }}
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: portal
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: PORTAL_LISTEN_ADDR
+              value: ":8080"
+            - name: PORTAL_EXTERNAL_URL
+              value: {{ include "cloud-portal.externalURL" . | quote }}
+            - name: PORTAL_GATEWAY_URL
+              value: {{ required "gateway.url is required" .Values.gateway.url | quote }}
+            - name: PORTAL_GATEWAY_TIMEOUT
+              value: {{ .Values.gateway.timeout | quote }}
+            - name: PORTAL_OIDC_ISSUER_URL
+              value: {{ required "oidc.issuerURL is required" .Values.oidc.issuerURL | quote }}
+            - name: PORTAL_OIDC_CLIENT_ID
+              value: {{ required "oidc.clientID is required" .Values.oidc.clientID | quote }}
+            - name: PORTAL_OIDC_CLIENT_SECRET_FILE
+              value: /etc/portal/oidc/client-secret
+            - name: PORTAL_FEDERATION_AUDIENCE
+              value: {{ required "federation.audience is required" .Values.federation.audience | quote }}
+            - name: PORTAL_SESSION_IDLE_TIMEOUT
+              value: {{ .Values.session.idleTimeout | quote }}
+            - name: PORTAL_SESSION_MAX_LIFETIME
+              value: {{ .Values.session.maxLifetime | quote }}
+          ports:
+            - name: http
+              containerPort: 8080
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: oidc-client-secret
+              mountPath: /etc/portal/oidc
+              readOnly: true
+      volumes:
+        - name: oidc-client-secret
+          secret:
+            secretName: {{ required "oidc.existingSecret.name is required" .Values.oidc.existingSecret.name }}
+            defaultMode: 0440
+            items:
+              - key: {{ .Values.oidc.existingSecret.key }}
+                path: client-secret
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

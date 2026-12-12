@@ -1,0 +1,10 @@
+.git
+.github
+bin
+deploy
+docs
+openspec
+test
+web/node_modules
+web/dist
+**/*_test.go

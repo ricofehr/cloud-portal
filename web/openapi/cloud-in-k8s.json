@@ -1,0 +1,4835 @@
+{
+  "components": {
+    "schemas": {
+      "Error": {
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "message": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "description": "Access token of a service account, obtained from /token with the JWT-bearer grant.",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "Google Cloud compatible REST API. Each service is served below a path prefix equal to its Google service name; point the endpoint override of gcloud or of the Terraform Google provider at that prefix.",
+    "title": "cloud-in-k8s",
+    "version": "v1alpha1"
+  },
+  "openapi": "3.0.3",
+  "paths": {
+    "/cloudresourcemanager/v1/operations/{operation}": {
+      "get": {
+        "description": "Requires: resourcemanager.projects.get.",
+        "operationId": "cloudresourcemanager.get.operations.operation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operation",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Poll the operation of a project creation",
+        "tags": [
+          "cloudresourcemanager"
+        ],
+        "x-required-permissions": [
+          "resourcemanager.projects.get"
+        ]
+      }
+    },
+    "/cloudresourcemanager/v1/projects": {
+      "get": {
+        "description": "Requires: any authenticated caller.",
+        "operationId": "cloudresourcemanager.get.projects",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "List the projects the caller may get",
+        "tags": [
+          "cloudresourcemanager"
+        ]
+      },
+      "post": {
+        "description": "Requires: resourcemanager.projects.create.",
+        "operationId": "cloudresourcemanager.post.projects",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Create a project; returns an operation",
+        "tags": [
+          "cloudresourcemanager"
+        ],
+        "x-required-permissions": [
+          "resourcemanager.projects.create"
+        ]
+      }
+    },
+    "/cloudresourcemanager/v1/projects/{project}": {
+      "delete": {
+        "description": "Requires: resourcemanager.projects.delete.",
+        "operationId": "cloudresourcemanager.delete.projects.project",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Delete a project and everything it owns",
+        "tags": [
+          "cloudresourcemanager"
+        ],
+        "x-required-permissions": [
+          "resourcemanager.projects.delete"
+        ]
+      },
+      "get": {
+        "description": "Requires: resourcemanager.projects.get.",
+        "operationId": "cloudresourcemanager.get.projects.project",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Get a project by id or number",
+        "tags": [
+          "cloudresourcemanager"
+        ],
+        "x-required-permissions": [
+          "resourcemanager.projects.get"
+        ]
+      },
+      "put": {
+        "description": "Requires: resourcemanager.projects.update.",
+        "operationId": "cloudresourcemanager.put.projects.project",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Change the display name and labels of a project",
+        "tags": [
+          "cloudresourcemanager"
+        ],
+        "x-required-permissions": [
+          "resourcemanager.projects.update"
+        ]
+      }
+    },
+    "/cloudresourcemanager/v1/projects/{project}:getIamPolicy": {
+      "post": {
+        "description": "Requires: resourcemanager.projects.getIamPolicy.",
+        "operationId": "cloudresourcemanager.post.projects.project.getIamPolicy",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Get the IAM policy of a project",
+        "tags": [
+          "cloudresourcemanager"
+        ],
+        "x-required-permissions": [
+          "resourcemanager.projects.getIamPolicy"
+        ]
+      }
+    },
+    "/cloudresourcemanager/v1/projects/{project}:setIamPolicy": {
+      "post": {
+        "description": "Requires: resourcemanager.projects.setIamPolicy.",
+        "operationId": "cloudresourcemanager.post.projects.project.setIamPolicy",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Replace the IAM policy of a project",
+        "tags": [
+          "cloudresourcemanager"
+        ],
+        "x-required-permissions": [
+          "resourcemanager.projects.setIamPolicy"
+        ]
+      }
+    },
+    "/cloudresourcemanager/v1/projects/{project}:testIamPermissions": {
+      "post": {
+        "description": "Requires: any authenticated caller.",
+        "operationId": "cloudresourcemanager.post.projects.project.testIamPermissions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Test which permissions the caller holds on a project",
+        "tags": [
+          "cloudresourcemanager"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}": {
+      "get": {
+        "description": "Requires: compute.projects.get.",
+        "operationId": "compute.get.projects.project",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Get what Compute keeps about a project, which clients read before creating an instance",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.projects.get"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/aggregated/diskTypes": {
+      "get": {
+        "description": "Requires: compute.diskTypes.list.",
+        "operationId": "compute.get.projects.project.aggregated.diskTypes",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "List the disk types per zone",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.diskTypes.list"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/aggregated/disks": {
+      "get": {
+        "description": "Requires: compute.disks.list.",
+        "operationId": "compute.get.projects.project.aggregated.disks",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "List the disks of a project per zone",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.disks.list"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/aggregated/instances": {
+      "get": {
+        "description": "Requires: compute.instances.list.",
+        "operationId": "compute.get.projects.project.aggregated.instances",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "List the instances of a project per zone",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.instances.list"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/aggregated/machineTypes": {
+      "get": {
+        "description": "Requires: compute.machineTypes.list.",
+        "operationId": "compute.get.projects.project.aggregated.machineTypes",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "List the machine types per zone",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.machineTypes.list"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/aggregated/subnetworks": {
+      "get": {
+        "description": "Requires: compute.subnetworks.list.",
+        "operationId": "compute.get.projects.project.aggregated.subnetworks",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "List the subnetworks of a project per region",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.subnetworks.list"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/global/firewalls": {
+      "get": {
+        "description": "Requires: compute.firewalls.list.",
+        "operationId": "compute.get.projects.project.global.firewalls",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "List the firewall rules of a project",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.firewalls.list"
+        ]
+      },
+      "post": {
+        "description": "Requires: compute.firewalls.create, compute.networks.updatePolicy.",
+        "operationId": "compute.post.projects.project.global.firewalls",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Create a firewall rule; returns an operation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.firewalls.create",
+          "compute.networks.updatePolicy"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/global/firewalls/{firewall}": {
+      "delete": {
+        "description": "Requires: compute.firewalls.delete, compute.networks.updatePolicy.",
+        "operationId": "compute.delete.projects.project.global.firewalls.firewall",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "firewall",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Delete a firewall rule; returns an operation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.firewalls.delete",
+          "compute.networks.updatePolicy"
+        ]
+      },
+      "get": {
+        "description": "Requires: compute.firewalls.get.",
+        "operationId": "compute.get.projects.project.global.firewalls.firewall",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "firewall",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Get a firewall rule",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.firewalls.get"
+        ]
+      },
+      "patch": {
+        "description": "Requires: compute.firewalls.update, compute.networks.updatePolicy.",
+        "operationId": "compute.patch.projects.project.global.firewalls.firewall",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "firewall",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Change the stated fields of a firewall rule; returns an operation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.firewalls.update",
+          "compute.networks.updatePolicy"
+        ]
+      },
+      "put": {
+        "description": "Requires: compute.firewalls.update, compute.networks.updatePolicy.",
+        "operationId": "compute.put.projects.project.global.firewalls.firewall",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "firewall",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Replace a firewall rule; returns an operation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.firewalls.update",
+          "compute.networks.updatePolicy"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/global/images": {
+      "get": {
+        "description": "Requires: authentication only in an image project; `compute.images.get` or `compute.images.list` in another project.",
+        "operationId": "compute.get.projects.project.global.images",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "List the images of an image project",
+        "tags": [
+          "compute"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/global/images/family/{family}": {
+      "get": {
+        "description": "Requires: authentication only in an image project; `compute.images.get` or `compute.images.list` in another project.",
+        "operationId": "compute.get.projects.project.global.images.family.family",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "family",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Get the newest image of an image family",
+        "tags": [
+          "compute"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/global/images/{image}": {
+      "get": {
+        "description": "Requires: authentication only in an image project; `compute.images.get` or `compute.images.list` in another project.",
+        "operationId": "compute.get.projects.project.global.images.image",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "image",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Get an image",
+        "tags": [
+          "compute"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/global/networks": {
+      "get": {
+        "description": "Requires: compute.networks.list.",
+        "operationId": "compute.get.projects.project.global.networks",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "List the networks of a project",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.networks.list"
+        ]
+      },
+      "post": {
+        "description": "Requires: compute.networks.create.",
+        "operationId": "compute.post.projects.project.global.networks",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Create a VPC network; returns an operation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.networks.create"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/global/networks/{network}": {
+      "delete": {
+        "description": "Requires: compute.networks.delete.",
+        "operationId": "compute.delete.projects.project.global.networks.network",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "network",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Delete a network nothing depends on; returns an operation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.networks.delete"
+        ]
+      },
+      "get": {
+        "description": "Requires: compute.networks.get.",
+        "operationId": "compute.get.projects.project.global.networks.network",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "network",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Get a network",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.networks.get"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/global/operations/{operation}": {
+      "get": {
+        "description": "Requires: read access to the resource the operation targets.",
+        "operationId": "compute.get.projects.project.global.operations.operation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "operation",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Poll a global operation",
+        "tags": [
+          "compute"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/global/operations/{operation}/wait": {
+      "post": {
+        "description": "Requires: read access to the resource the operation targets.",
+        "operationId": "compute.post.projects.project.global.operations.operation.wait",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "operation",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Wait for a global operation, for a bounded time",
+        "tags": [
+          "compute"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/regions": {
+      "get": {
+        "description": "Requires: compute.regions.list.",
+        "operationId": "compute.get.projects.project.regions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "List the regions of the installation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.regions.list"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/regions/{region}": {
+      "get": {
+        "description": "Requires: compute.regions.get.",
+        "operationId": "compute.get.projects.project.regions.region",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "region",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Get a region",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.regions.get"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/regions/{region}/operations/{operation}": {
+      "get": {
+        "description": "Requires: read access to the resource the operation targets.",
+        "operationId": "compute.get.projects.project.regions.region.operations.operation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "region",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "operation",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Poll a regional operation",
+        "tags": [
+          "compute"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/regions/{region}/operations/{operation}/wait": {
+      "post": {
+        "description": "Requires: read access to the resource the operation targets.",
+        "operationId": "compute.post.projects.project.regions.region.operations.operation.wait",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "region",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "operation",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Wait for a regional operation, for a bounded time",
+        "tags": [
+          "compute"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/regions/{region}/routers": {
+      "get": {
+        "description": "Requires: compute.routers.list.",
+        "operationId": "compute.get.projects.project.regions.region.routers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "region",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "List the routers of a region",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.routers.list"
+        ]
+      },
+      "post": {
+        "description": "Requires: compute.routers.create.",
+        "operationId": "compute.post.projects.project.regions.region.routers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "region",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Create a router, with or without Cloud NAT; returns an operation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.routers.create"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/regions/{region}/routers/{router}": {
+      "delete": {
+        "description": "Requires: compute.routers.delete.",
+        "operationId": "compute.delete.projects.project.regions.region.routers.router",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "region",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "router",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Delete a router and its NAT; returns an operation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.routers.delete"
+        ]
+      },
+      "get": {
+        "description": "Requires: compute.routers.get.",
+        "operationId": "compute.get.projects.project.regions.region.routers.router",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "region",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "router",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Get a router",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.routers.get"
+        ]
+      },
+      "patch": {
+        "description": "Requires: compute.routers.update.",
+        "operationId": "compute.patch.projects.project.regions.region.routers.router",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "region",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "router",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Change the stated fields of a router, such as its NAT; returns an operation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.routers.update"
+        ]
+      },
+      "put": {
+        "description": "Requires: compute.routers.update.",
+        "operationId": "compute.put.projects.project.regions.region.routers.router",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "region",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "router",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Replace a router; returns an operation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.routers.update"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/regions/{region}/routers/{router}/getRouterStatus": {
+      "get": {
+        "description": "Requires: compute.routers.get.",
+        "operationId": "compute.get.projects.project.regions.region.routers.router.getRouterStatus",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "region",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "router",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Get the status of a router, with the address of its NAT",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.routers.get"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/regions/{region}/subnetworks": {
+      "get": {
+        "description": "Requires: compute.subnetworks.list.",
+        "operationId": "compute.get.projects.project.regions.region.subnetworks",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "region",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "List the subnetworks of a region",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.subnetworks.list"
+        ]
+      },
+      "post": {
+        "description": "Requires: compute.subnetworks.create.",
+        "operationId": "compute.post.projects.project.regions.region.subnetworks",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "region",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Create a subnetwork; returns an operation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.subnetworks.create"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/regions/{region}/subnetworks/{subnetwork}": {
+      "delete": {
+        "description": "Requires: compute.subnetworks.delete.",
+        "operationId": "compute.delete.projects.project.regions.region.subnetworks.subnetwork",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "region",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "subnetwork",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Delete a subnetwork nothing is attached to; returns an operation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.subnetworks.delete"
+        ]
+      },
+      "get": {
+        "description": "Requires: compute.subnetworks.get.",
+        "operationId": "compute.get.projects.project.regions.region.subnetworks.subnetwork",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "region",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "subnetwork",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Get a subnetwork",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.subnetworks.get"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/zones": {
+      "get": {
+        "description": "Requires: compute.zones.list.",
+        "operationId": "compute.get.projects.project.zones",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "List the zones of the installation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.zones.list"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/zones/{zone}": {
+      "get": {
+        "description": "Requires: compute.zones.get.",
+        "operationId": "compute.get.projects.project.zones.zone",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "zone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Get a zone",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.zones.get"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/zones/{zone}/diskTypes": {
+      "get": {
+        "description": "Requires: compute.diskTypes.list.",
+        "operationId": "compute.get.projects.project.zones.zone.diskTypes",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "zone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "List the disk types of a zone",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.diskTypes.list"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/zones/{zone}/diskTypes/{diskType}": {
+      "get": {
+        "description": "Requires: compute.diskTypes.get.",
+        "operationId": "compute.get.projects.project.zones.zone.diskTypes.diskType",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "zone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "diskType",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Get a disk type",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.diskTypes.get"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/zones/{zone}/disks": {
+      "get": {
+        "description": "Requires: compute.disks.list.",
+        "operationId": "compute.get.projects.project.zones.zone.disks",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "zone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "List the disks of a zone",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.disks.list"
+        ]
+      },
+      "post": {
+        "description": "Requires: compute.disks.create.",
+        "operationId": "compute.post.projects.project.zones.zone.disks",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "zone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Create a disk, blank or from an image; returns an operation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.disks.create"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/zones/{zone}/disks/{disk}": {
+      "delete": {
+        "description": "Requires: compute.disks.delete.",
+        "operationId": "compute.delete.projects.project.zones.zone.disks.disk",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "zone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "disk",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Delete a disk nothing uses; returns an operation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.disks.delete"
+        ]
+      },
+      "get": {
+        "description": "Requires: compute.disks.get.",
+        "operationId": "compute.get.projects.project.zones.zone.disks.disk",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "zone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "disk",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Get a disk",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.disks.get"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/zones/{zone}/disks/{disk}/resize": {
+      "post": {
+        "description": "Requires: compute.disks.resize.",
+        "operationId": "compute.post.projects.project.zones.zone.disks.disk.resize",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "zone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "disk",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Grow a disk; returns an operation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.disks.resize"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/zones/{zone}/disks/{disk}/setLabels": {
+      "post": {
+        "description": "Requires: compute.disks.setLabels.",
+        "operationId": "compute.post.projects.project.zones.zone.disks.disk.setLabels",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "zone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "disk",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Replace the labels of a disk; returns an operation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.disks.setLabels"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/zones/{zone}/instances": {
+      "get": {
+        "description": "Requires: compute.instances.list.",
+        "operationId": "compute.get.projects.project.zones.zone.instances",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "zone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "List the instances of a zone",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.instances.list"
+        ]
+      },
+      "post": {
+        "description": "Requires: `compute.instances.create`, `compute.subnetworks.use`, `compute.disks.create` for a new boot disk and `compute.disks.use` for an existing disk.",
+        "operationId": "compute.post.projects.project.zones.zone.instances",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "zone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Create an instance, with a new boot disk or an existing one; returns an operation",
+        "tags": [
+          "compute"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}": {
+      "delete": {
+        "description": "Requires: compute.instances.delete.",
+        "operationId": "compute.delete.projects.project.zones.zone.instances.instance",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "zone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "instance",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Delete an instance and the disks attached with autoDelete; returns an operation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.instances.delete"
+        ]
+      },
+      "get": {
+        "description": "Requires: compute.instances.get.",
+        "operationId": "compute.get.projects.project.zones.zone.instances.instance",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "zone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "instance",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Get an instance",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.instances.get"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/attachDisk": {
+      "post": {
+        "description": "Requires: compute.instances.attachDisk, compute.disks.use.",
+        "operationId": "compute.post.projects.project.zones.zone.instances.instance.attachDisk",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "zone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "instance",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Attach a disk to an instance, running or not; returns an operation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.instances.attachDisk",
+          "compute.disks.use"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/detachDisk": {
+      "post": {
+        "description": "Requires: compute.instances.detachDisk.",
+        "operationId": "compute.post.projects.project.zones.zone.instances.instance.detachDisk",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "zone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "instance",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Detach a disk from an instance by its device name; returns an operation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.instances.detachDisk"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/reset": {
+      "post": {
+        "description": "Requires: compute.instances.reset.",
+        "operationId": "compute.post.projects.project.zones.zone.instances.instance.reset",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "zone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "instance",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Power a running instance off and on again; returns an operation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.instances.reset"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/serialPort": {
+      "get": {
+        "description": "Requires: compute.instances.getSerialPortOutput.",
+        "operationId": "compute.get.projects.project.zones.zone.instances.instance.serialPort",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "zone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "instance",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Read what an instance wrote to its first serial port",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.instances.getSerialPortOutput"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/setLabels": {
+      "post": {
+        "description": "Requires: compute.instances.setLabels.",
+        "operationId": "compute.post.projects.project.zones.zone.instances.instance.setLabels",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "zone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "instance",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Replace the labels of an instance; returns an operation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.instances.setLabels"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/setMetadata": {
+      "post": {
+        "description": "Requires: compute.instances.setMetadata.",
+        "operationId": "compute.post.projects.project.zones.zone.instances.instance.setMetadata",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "zone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "instance",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Replace the metadata of an instance, read by its guest at the next boot; returns an operation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.instances.setMetadata"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/setTags": {
+      "post": {
+        "description": "Requires: compute.instances.setTags.",
+        "operationId": "compute.post.projects.project.zones.zone.instances.instance.setTags",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "zone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "instance",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Replace the network tags of an instance; returns an operation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.instances.setTags"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/start": {
+      "post": {
+        "description": "Requires: compute.instances.start.",
+        "operationId": "compute.post.projects.project.zones.zone.instances.instance.start",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "zone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "instance",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Start a stopped instance; returns an operation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.instances.start"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/stop": {
+      "post": {
+        "description": "Requires: compute.instances.stop.",
+        "operationId": "compute.post.projects.project.zones.zone.instances.instance.stop",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "zone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "instance",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Stop a running instance; returns an operation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.instances.stop"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/zones/{zone}/machineTypes": {
+      "get": {
+        "description": "Requires: compute.machineTypes.list.",
+        "operationId": "compute.get.projects.project.zones.zone.machineTypes",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "zone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "List the machine types of a zone",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.machineTypes.list"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/zones/{zone}/machineTypes/{machineType}": {
+      "get": {
+        "description": "Requires: compute.machineTypes.get.",
+        "operationId": "compute.get.projects.project.zones.zone.machineTypes.machineType",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "zone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "machineType",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Get a machine type",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.machineTypes.get"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/zones/{zone}/operations/{operation}": {
+      "get": {
+        "description": "Requires: read access to the resource the operation targets.",
+        "operationId": "compute.get.projects.project.zones.zone.operations.operation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "zone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "operation",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Poll a zonal operation",
+        "tags": [
+          "compute"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/zones/{zone}/operations/{operation}/wait": {
+      "post": {
+        "description": "Requires: read access to the resource the operation targets.",
+        "operationId": "compute.post.projects.project.zones.zone.operations.operation.wait",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "zone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "operation",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Wait for a zonal operation, for a bounded time",
+        "tags": [
+          "compute"
+        ]
+      }
+    },
+    "/iam/v1/projects/{project}/serviceAccounts": {
+      "get": {
+        "description": "Requires: iam.serviceAccounts.list.",
+        "operationId": "iam.get.projects.project.serviceAccounts",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "List the service accounts of a project",
+        "tags": [
+          "iam"
+        ],
+        "x-required-permissions": [
+          "iam.serviceAccounts.list"
+        ]
+      },
+      "post": {
+        "description": "Requires: iam.serviceAccounts.create.",
+        "operationId": "iam.post.projects.project.serviceAccounts",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Create a service account",
+        "tags": [
+          "iam"
+        ],
+        "x-required-permissions": [
+          "iam.serviceAccounts.create"
+        ]
+      }
+    },
+    "/iam/v1/projects/{project}/serviceAccounts/{account}": {
+      "delete": {
+        "description": "Requires: iam.serviceAccounts.delete.",
+        "operationId": "iam.delete.projects.project.serviceAccounts.account",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "account",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Delete a service account and its keys",
+        "tags": [
+          "iam"
+        ],
+        "x-required-permissions": [
+          "iam.serviceAccounts.delete"
+        ]
+      },
+      "get": {
+        "description": "Requires: iam.serviceAccounts.get.",
+        "operationId": "iam.get.projects.project.serviceAccounts.account",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "account",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Get a service account",
+        "tags": [
+          "iam"
+        ],
+        "x-required-permissions": [
+          "iam.serviceAccounts.get"
+        ]
+      },
+      "patch": {
+        "description": "Requires: iam.serviceAccounts.update.",
+        "operationId": "iam.patch.projects.project.serviceAccounts.account",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "account",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Change the display name or description of a service account",
+        "tags": [
+          "iam"
+        ],
+        "x-required-permissions": [
+          "iam.serviceAccounts.update"
+        ]
+      },
+      "put": {
+        "description": "Requires: iam.serviceAccounts.update.",
+        "operationId": "iam.put.projects.project.serviceAccounts.account",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "account",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Replace the display name and description of a service account",
+        "tags": [
+          "iam"
+        ],
+        "x-required-permissions": [
+          "iam.serviceAccounts.update"
+        ]
+      }
+    },
+    "/iam/v1/projects/{project}/serviceAccounts/{account}/keys": {
+      "get": {
+        "description": "Requires: iam.serviceAccountKeys.list.",
+        "operationId": "iam.get.projects.project.serviceAccounts.account.keys",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "account",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "List the keys of a service account",
+        "tags": [
+          "iam"
+        ],
+        "x-required-permissions": [
+          "iam.serviceAccountKeys.list"
+        ]
+      },
+      "post": {
+        "description": "Requires: iam.serviceAccountKeys.create.",
+        "operationId": "iam.post.projects.project.serviceAccounts.account.keys",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "account",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Create a key; the key file is returned once",
+        "tags": [
+          "iam"
+        ],
+        "x-required-permissions": [
+          "iam.serviceAccountKeys.create"
+        ]
+      }
+    },
+    "/iam/v1/projects/{project}/serviceAccounts/{account}/keys/{key}": {
+      "delete": {
+        "description": "Requires: iam.serviceAccountKeys.delete.",
+        "operationId": "iam.delete.projects.project.serviceAccounts.account.keys.key",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "account",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Delete a key; it stops working at once",
+        "tags": [
+          "iam"
+        ],
+        "x-required-permissions": [
+          "iam.serviceAccountKeys.delete"
+        ]
+      },
+      "get": {
+        "description": "Requires: iam.serviceAccountKeys.get.",
+        "operationId": "iam.get.projects.project.serviceAccounts.account.keys.key",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "account",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Get a key, without private material",
+        "tags": [
+          "iam"
+        ],
+        "x-required-permissions": [
+          "iam.serviceAccountKeys.get"
+        ]
+      }
+    },
+    "/iam/v1/projects/{project}/serviceAccounts/{account}:disable": {
+      "post": {
+        "description": "Requires: iam.serviceAccounts.disable.",
+        "operationId": "iam.post.projects.project.serviceAccounts.account.disable",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "account",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Disable a service account",
+        "tags": [
+          "iam"
+        ],
+        "x-required-permissions": [
+          "iam.serviceAccounts.disable"
+        ]
+      }
+    },
+    "/iam/v1/projects/{project}/serviceAccounts/{account}:enable": {
+      "post": {
+        "description": "Requires: iam.serviceAccounts.enable.",
+        "operationId": "iam.post.projects.project.serviceAccounts.account.enable",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "account",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Enable a service account",
+        "tags": [
+          "iam"
+        ],
+        "x-required-permissions": [
+          "iam.serviceAccounts.enable"
+        ]
+      }
+    },
+    "/iam/v1/roles": {
+      "get": {
+        "description": "Requires: any authenticated caller.",
+        "operationId": "iam.get.roles",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "List the predefined roles",
+        "tags": [
+          "iam"
+        ]
+      }
+    },
+    "/iam/v1/roles/{role}": {
+      "get": {
+        "description": "Requires: any authenticated caller.",
+        "operationId": "iam.get.roles.role",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "role",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Get a predefined role",
+        "tags": [
+          "iam"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "cloudresourcemanager"
+    },
+    {
+      "name": "compute"
+    },
+    {
+      "name": "iam"
+    }
+  ]
+}

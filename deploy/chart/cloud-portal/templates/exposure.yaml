@@ -1,0 +1,59 @@
+{{- $type := .Values.exposure.type -}}
+{{- if not (has $type (list "none" "ingress" "httpRoute")) -}}
+{{- fail "exposure.type must be none, ingress or httpRoute" -}}
+{{- end -}}
+{{- if eq $type "ingress" }}
+{{- $tls := .Values.exposure.ingress.tls }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "cloud-portal.name" . }}
+  labels:
+    {{- include "cloud-portal.labels" . | nindent 4 }}
+  {{- if or .Values.exposure.ingress.annotations (and $tls.enabled $tls.clusterIssuer) }}
+  annotations:
+    {{- with .Values.exposure.ingress.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+    {{- if and $tls.enabled $tls.clusterIssuer }}
+    cert-manager.io/cluster-issuer: {{ $tls.clusterIssuer | quote }}
+    {{- end }}
+  {{- end }}
+spec:
+  {{- with .Values.exposure.ingress.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- if $tls.enabled }}
+  tls:
+    - hosts:
+        - {{ include "cloud-portal.host" . | quote }}
+      secretName: {{ $tls.secretName | default (printf "%s-tls" (include "cloud-portal.name" .)) }}
+  {{- end }}
+  rules:
+    - host: {{ include "cloud-portal.host" . | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "cloud-portal.name" . }}
+                port:
+                  name: http
+{{- else if eq $type "httpRoute" }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "cloud-portal.name" . }}
+  labels:
+    {{- include "cloud-portal.labels" . | nindent 4 }}
+spec:
+  parentRefs:
+    {{- required "exposure.httpRoute.parentRefs is required" .Values.exposure.httpRoute.parentRefs | toYaml | nindent 4 }}
+  hostnames:
+    - {{ include "cloud-portal.host" . | quote }}
+  rules:
+    - backendRefs:
+        - name: {{ include "cloud-portal.name" . }}
+          port: 80
+{{- end }}

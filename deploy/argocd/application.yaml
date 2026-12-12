@@ -1,0 +1,43 @@
+# Example Argo CD Application deploying the portal from this repository.
+# Replace the repository owner, the revision, the addresses and the names with your own; keep
+# anything specific to your environment in your GitOps repository, not here.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cloud-portal
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/example/cloud-portal.git
+    targetRevision: main
+    path: deploy/chart/cloud-portal
+    helm:
+      releaseName: cloud-portal
+      valuesObject:
+        externalURL: https://console.example.com
+        gateway:
+          url: http://cloud-in-k8s-gateway.cloud-in-k8s.svc
+        oidc:
+          issuerURL: https://idp.example.com/realms/cloud
+          clientID: cloud-portal
+          existingSecret:
+            name: cloud-portal-oidc
+        federation:
+          audience: //iam.googleapis.com/locations/global/workforcePools/people/providers/idp
+        exposure:
+          type: ingress
+          ingress:
+            className: example
+            tls:
+              clusterIssuer: example-issuer
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cloud-portal
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

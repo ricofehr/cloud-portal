@@ -1,0 +1,67 @@
+version: "2"
+
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - depguard
+    - errorlint
+    - gosec
+    - misspell
+    - nilerr
+    - unconvert
+    - unparam
+  settings:
+    gosec:
+      excludes:
+        # "Potential hardcoded credentials" fires on any constant named after a token or a
+        # grant; none of ours holds a secret.
+        - G101
+    depguard:
+      rules:
+        # Clean Architecture: dependencies point inward only.
+        domain:
+          files:
+            - "**/internal/domain/**"
+          deny:
+            - pkg: net/http
+              desc: the domain must not depend on a transport
+            - pkg: github.com/ricofehr/cloud-portal/internal/application
+              desc: the domain must not depend on the application layer
+            - pkg: github.com/ricofehr/cloud-portal/internal/infrastructure
+              desc: the domain must not depend on infrastructure
+            - pkg: github.com/ricofehr/cloud-portal/internal/wiring
+              desc: the domain must not depend on the wiring
+        application:
+          files:
+            - "**/internal/application/**"
+            - "!**/*_test.go"
+          deny:
+            - pkg: net/http
+              desc: use cases must not depend on a transport
+            - pkg: github.com/ricofehr/cloud-portal/internal/infrastructure
+              desc: use cases must not depend on infrastructure
+            - pkg: github.com/ricofehr/cloud-portal/internal/wiring
+              desc: use cases must not depend on the wiring
+        infrastructure:
+          files:
+            - "**/internal/infrastructure/**"
+          deny:
+            - pkg: github.com/ricofehr/cloud-portal/internal/wiring
+              desc: adapters must not depend on the wiring
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters:
+          # Test responses are closed by a cleanup the linter cannot follow.
+          - bodyclose
+          - gosec
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/ricofehr/cloud-portal
