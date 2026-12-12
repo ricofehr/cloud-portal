@@ -12,6 +12,11 @@ updates:
       console:
         patterns: ["*"]
         update-types: [minor, patch]
+    ignore:
+      # typescript-eslint and openapi-typescript refuse TypeScript 7 (they need the compiler's
+      # JavaScript API). Remove this once both support it.
+      - dependency-name: typescript
+        versions: [">=7"]
   - package-ecosystem: docker
     directories: [/, /test/chart]
     schedule:

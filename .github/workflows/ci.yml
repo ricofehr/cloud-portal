@@ -49,6 +49,14 @@ jobs:
           node-version-file: web/.nvmrc
           cache: npm
           cache-dependency-path: web/package-lock.json
+      - name: The image builds the console with the Node version tested here
+        run: |
+          image="$(sed -n 's/^FROM .*node:\([0-9][0-9]*\)-.* AS console$/\1/p' Dockerfile)"
+          tested="$(cat web/.nvmrc)"
+          if [[ -z "${image}" || "${image}" != "${tested}" ]]; then
+            echo "::error::Dockerfile builds the console with Node '${image}', web/.nvmrc says '${tested}': update both together"
+            exit 1
+          fi
       - name: Install
         run: npm --prefix web ci
       - name: Generated API types are up to date
