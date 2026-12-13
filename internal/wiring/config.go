@@ -2,6 +2,7 @@
 package wiring
 
 import (
+	"crypto/x509"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -23,6 +24,7 @@ const (
 	envAudience        = "PORTAL_FEDERATION_AUDIENCE"
 	envSessionIdle     = "PORTAL_SESSION_IDLE_TIMEOUT"
 	envSessionMax      = "PORTAL_SESSION_MAX_LIFETIME"
+	envCABundle        = "PORTAL_CA_BUNDLE_FILE"
 
 	audiencePrefix = "//iam.googleapis.com/locations/global/workforcePools/"
 )
@@ -56,6 +58,9 @@ type Config struct {
 	Audience       string
 	SessionIdle    time.Duration
 	SessionMax     time.Duration
+	// RootCAs is the system's certificate authorities plus the configured bundle; nil without a
+	// bundle, which means the system's alone.
+	RootCAs *x509.CertPool
 }
 
 // LoadConfig reads the configuration from the environment. It reports every problem at once,
@@ -73,6 +78,7 @@ func LoadConfig(getenv func(string) string) (Config, error) {
 		Audience:       loader.required(envAudience),
 		SessionIdle:    loader.duration(envSessionIdle, time.Hour),
 		SessionMax:     loader.duration(envSessionMax, 8*time.Hour),
+		RootCAs:        loader.caBundle(envCABundle),
 	}
 	if config.ExternalURL != nil {
 		loader.checkExternalURL(config.ExternalURL)
@@ -179,6 +185,29 @@ func (l *loader) secretFile(name string) Secret {
 		l.fail(name, "names an empty file")
 	}
 	return Secret(secret)
+}
+
+// caBundle adds the certificates of the named PEM file to a copy of the system's authorities.
+func (l *loader) caBundle(name string) *x509.CertPool {
+	path := l.getenv(name)
+	if path == "" {
+		return nil
+	}
+	content, err := os.ReadFile(path) //nolint:gosec // the path is the operator's own configuration
+	if err != nil {
+		l.fail(name, "names a file that cannot be read")
+		return nil
+	}
+	roots, err := x509.SystemCertPool()
+	if err != nil {
+		l.fail(name, "cannot be added to the system's certificate authorities: "+err.Error())
+		return nil
+	}
+	if !roots.AppendCertsFromPEM(content) {
+		l.fail(name, "names a file that holds no certificate")
+		return nil
+	}
+	return roots
 }
 
 func absoluteURL(value string) (*url.URL, error) {

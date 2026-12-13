@@ -4,6 +4,7 @@ package httpapi
 
 import (
 	"context"
+	"crypto/x509"
 	"encoding/json"
 	"io/fs"
 	"log/slog"
@@ -41,6 +42,9 @@ type Options struct {
 	ExternalURL    *url.URL
 	GatewayURL     *url.URL
 	GatewayTimeout time.Duration
+	// RootCAs are the certificate authorities trusted when calling the gateway; nil means the
+	// system's.
+	RootCAs *x509.CertPool
 	// Services are the gateway path prefixes the console may reach.
 	Services []string
 	// Console holds the built console files, with index.html at its root.

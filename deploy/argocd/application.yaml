@@ -15,6 +15,11 @@ spec:
     helm:
       releaseName: cloud-portal
       valuesObject:
+        image:
+          # The pipeline publishes one image per commit of the default branch, tagged with
+          # the full commit id; name the one that matches targetRevision.
+          repository: ghcr.io/example/cloud-portal
+          tag: 0000000000000000000000000000000000000000
         externalURL: https://console.example.com
         gateway:
           url: http://cloud-in-k8s-gateway.cloud-in-k8s.svc
@@ -24,7 +29,7 @@ spec:
           existingSecret:
             name: cloud-portal-oidc
         federation:
-          audience: //iam.googleapis.com/locations/global/workforcePools/people/providers/idp
+          audience: //iam.googleapis.com/locations/global/workforcePools/people/providers/corp-idp
         exposure:
           type: ingress
           ingress:

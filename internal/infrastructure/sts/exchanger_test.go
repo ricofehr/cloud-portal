@@ -13,7 +13,7 @@ import (
 	"github.com/ricofehr/cloud-portal/internal/infrastructure/sts"
 )
 
-const audience = "//iam.googleapis.com/locations/global/workforcePools/people/providers/idp"
+const audience = "//iam.googleapis.com/locations/global/workforcePools/people/providers/corp-idp"
 
 var now = time.Date(2030, 1, 1, 12, 0, 0, 0, time.UTC)
 

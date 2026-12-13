@@ -17,8 +17,20 @@ updates:
       # JavaScript API). Remove this once both support it.
       - dependency-name: typescript
         versions: [">=7"]
+  - package-ecosystem: npm
+    directory: /test/e2e
+    schedule:
+      interval: weekly
+    groups:
+      end-to-end:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      # Kept on the console's compiler line, see above.
+      - dependency-name: typescript
+        versions: [">=7"]
   - package-ecosystem: docker
-    directories: [/, /test/chart]
+    directories: [/, /test/chart, /test/e2e]
     schedule:
       interval: weekly
   - package-ecosystem: github-actions

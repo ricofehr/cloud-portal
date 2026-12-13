@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"crypto/tls"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -37,6 +38,9 @@ func newProxy(options Options, cookies cookies) *proxy {
 	}
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	transport.ResponseHeaderTimeout = options.GatewayTimeout
+	if options.RootCAs != nil {
+		transport.TLSClientConfig = &tls.Config{RootCAs: options.RootCAs, MinVersion: tls.VersionTLS12}
+	}
 
 	return &proxy{
 		sessions: options.Sessions,

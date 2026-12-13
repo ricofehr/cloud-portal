@@ -1,3 +1,5 @@
+{{- /* Releases installed before the CA bundle existed are upgraded with values that lack it. */ -}}
+{{- $caBundle := (.Values.caBundle | default dict).existingConfigMap | default dict -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -55,6 +57,10 @@ spec:
               value: /etc/portal/oidc/client-secret
             - name: PORTAL_FEDERATION_AUDIENCE
               value: {{ required "federation.audience is required" .Values.federation.audience | quote }}
+            {{- if $caBundle.name }}
+            - name: PORTAL_CA_BUNDLE_FILE
+              value: /etc/portal/ca/ca.crt
+            {{- end }}
             - name: PORTAL_SESSION_IDLE_TIMEOUT
               value: {{ .Values.session.idleTimeout | quote }}
             - name: PORTAL_SESSION_MAX_LIFETIME
@@ -81,6 +87,11 @@ spec:
             - name: oidc-client-secret
               mountPath: /etc/portal/oidc
               readOnly: true
+            {{- if $caBundle.name }}
+            - name: ca-bundle
+              mountPath: /etc/portal/ca
+              readOnly: true
+            {{- end }}
       volumes:
         - name: oidc-client-secret
           secret:
@@ -89,6 +100,16 @@ spec:
             items:
               - key: {{ .Values.oidc.existingSecret.key }}
                 path: client-secret
+        {{- with $caBundle }}
+        {{- if .name }}
+        - name: ca-bundle
+          configMap:
+            name: {{ .name }}
+            items:
+              - key: {{ .key }}
+                path: ca.crt
+        {{- end }}
+        {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

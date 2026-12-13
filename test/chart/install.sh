@@ -35,7 +35,7 @@ main() {
     --set oidc.issuerURL=http://idp.idp.svc/realms/cloud \
     --set oidc.clientID=cloud-portal \
     --set oidc.existingSecret.name=cloud-portal-oidc \
-    --set federation.audience=//iam.googleapis.com/locations/global/workforcePools/people/providers/idp \
+    --set federation.audience=//iam.googleapis.com/locations/global/workforcePools/people/providers/corp-idp \
     --wait --timeout 180s
 
   kubectl --namespace "${NAMESPACE}" port-forward service/cloud-portal "${LOCAL_PORT}:80" >/dev/null &

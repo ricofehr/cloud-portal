@@ -87,6 +87,15 @@ jobs:
         run: go install "github.com/yannh/kubeconform/cmd/kubeconform@${KUBECONFORM_VERSION}"
       - name: Lint and validate
         run: make chart-lint
+      - name: The packaged chart runs the image of its commit
+        run: |
+          make chart-package COMMIT="${GITHUB_SHA}"
+          rendered="$(helm template cloud-portal "bin/cloud-portal-0.0.0-g${GITHUB_SHA}.tgz" \
+            --values deploy/chart/cloud-portal/ci/default-values.yaml)"
+          if ! grep --quiet "image: \".*:${GITHUB_SHA}\"" <<<"${rendered}"; then
+            echo "::error::the packaged chart does not default its image tag to the commit it was built from"
+            exit 1
+          fi
 
   image:
     name: image
@@ -108,7 +117,7 @@ jobs:
             --env PORTAL_OIDC_ISSUER_URL=http://idp.invalid/realms/cloud \
             --env PORTAL_OIDC_CLIENT_ID=cloud-portal \
             --env PORTAL_OIDC_CLIENT_SECRET_FILE=/etc/portal/oidc/client-secret \
-            --env PORTAL_FEDERATION_AUDIENCE=//iam.googleapis.com/locations/global/workforcePools/people/providers/idp \
+            --env PORTAL_FEDERATION_AUDIENCE=//iam.googleapis.com/locations/global/workforcePools/people/providers/corp-idp \
             "${IMAGE}:${GITHUB_SHA}"
           curl --fail --silent --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/healthz
           test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/api/iam/v1/roles)" = 401
@@ -143,10 +152,48 @@ jobs:
           kubectl --namespace cloud-portal describe deployment,replicaset,pod || true
           kubectl --namespace cloud-portal logs --selector app.kubernetes.io/name=cloud-portal --tail=200 || true
 
+  e2e:
+    name: end-to-end on kind
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: test/e2e/package-lock.json
+      - name: Shell script
+        run: shellcheck test/e2e/run.sh
+      - name: Suite type-check
+        run: |
+          npm --prefix test/e2e ci
+          npm --prefix test/e2e run typecheck
+      - name: Install the browser and its system libraries
+        working-directory: test/e2e
+        run: npx playwright install --with-deps chromium
+      # Builds the image, then installs Keycloak, cloud-in-k8s and the portal on a kind cluster and
+      # drives the console with the browser. The script prints the state of the cluster and the
+      # logs when it fails.
+      - name: Run the suite
+        run: make e2e-local IMAGE="${IMAGE}:${GITHUB_SHA}"
+      - name: Keep the browser's traces and screenshots
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright
+          path: |
+            test/e2e/playwright-report/
+            test/e2e/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
   publish:
-    name: publish the image
+    name: publish the image and the chart
     if: github.event_name == 'push'
-    needs: [backend, web, chart, image, install]
+    needs: [backend, web, chart, image, install, e2e]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -162,3 +209,12 @@ jobs:
           docker login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin <<<"${REGISTRY_TOKEN}"
           docker build -t "${IMAGE}:${GITHUB_SHA}" .
           docker push "${IMAGE}:${GITHUB_SHA}"
+      # One chart version per commit, whose application version is the commit: installed without
+      # an image tag, it runs the image pushed above.
+      - name: Package and push the chart
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          helm registry login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin <<<"${REGISTRY_TOKEN}"
+          make chart-package COMMIT="${GITHUB_SHA}"
+          helm push "bin/cloud-portal-0.0.0-g${GITHUB_SHA}.tgz" "oci://ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/charts"
