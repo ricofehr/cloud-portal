@@ -97,6 +97,18 @@ jobs:
             exit 1
           fi
 
+  shell:
+    name: shell lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Shellcheck every tracked shell script
+        run: |
+          git ls-files -z '*.sh' '*.bash' | xargs -0 -r shellcheck
+          shellcheck .claude/scripts/base-ref
+
   image:
     name: image
     runs-on: ubuntu-latest
@@ -135,8 +147,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Shell script
-        run: shellcheck test/chart/install.sh
       - name: Build the image
         run: docker build -t "${IMAGE}:${GITHUB_SHA}" .
       - name: Create the cluster and load the image
@@ -193,7 +203,7 @@ jobs:
   publish:
     name: publish the image and the chart
     if: github.event_name == 'push'
-    needs: [backend, web, chart, image, install, e2e]
+    needs: [backend, web, chart, shell, image, install, e2e]
     runs-on: ubuntu-latest
     permissions:
       contents: read

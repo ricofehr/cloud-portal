@@ -8,3 +8,36 @@
 /test/e2e/node_modules/
 /test/e2e/test-results/
 /test/e2e/playwright-report/
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+
+# Local agent state (never committed)
+.claude/settings.local.json
+.claude/worktrees/
+.claude/agent-memory/
+.claude/agent-memory-local/
+CLAUDE.local.md
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# go
+*.test
+*.out
+coverage.*
+
+# typescript
+node_modules/
+/dist/
+/build/
+/coverage/
+*.tsbuildinfo
+.eslintcache
+
+# helm
+*.tgz

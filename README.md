@@ -72,8 +72,8 @@ from a checkout, and an Argo CD example, is in [docs/install.md](docs/install.md
 
 ## Development
 
-Requirements: Go 1.27, Node.js 26, `golangci-lint`, `helm`, `kubeconform`; Docker and kind for
-the image and the end-to-end suite.
+Requirements: Go 1.27, Node.js 26, `golangci-lint`, `helm`, `kubeconform`, `shellcheck`; Docker
+and kind for the image and the end-to-end suite.
 
 ```sh
 make build        # console, then the binary embedding it: bin/portal
@@ -129,6 +129,26 @@ comes back to the wrong port.
 
 Changes are specified with [OpenSpec](https://github.com/Fission-AI/OpenSpec) under
 [`openspec/`](openspec/) before they are built.
+
+### Agent-driven workflow
+
+The repository is set up for agent-driven, spec-driven development. It works the same in Claude
+Code, opencode and Antigravity (`agy`), with no configuration needed in your home directory:
+
+| Path | Contents |
+|---|---|
+| `CLAUDE.md`, `AGENTS.md` | Rules for every coding agent (workflow, dev rules, style, no personal data). |
+| `.agents/` | Skills shared by every harness (`new-task`, `post-impl-check`, `push-pr`, `openspec-*`), and the agents and rules for `agy`. |
+| `.claude/` | Claude Code agents, settings, helper scripts, and links to the shared skills. |
+| `.opencode/` | The agents for opencode. |
+| `.github/workflows/` | `ci` (lint, tests, image, chart install, end-to-end on kind) and `openspec-archive` (archives merged changes). |
+
+Start a task with `/new-task <what you want>` (Claude Code) or by asking the agent to run the
+`new-task` skill. Prerequisites: `git`, `gh` (authenticated), and the `openspec` CLI.
+
+The `openspec-archive` workflow needs the `OPENSPEC_ARCHIVE_TOKEN` repository secret: a
+fine-grained token with *Contents* and *Pull requests* read/write on this repository, stored
+with `gh secret set OPENSPEC_ARCHIVE_TOKEN` (it prompts for the value).
 
 ## Limits
 
