@@ -2,6 +2,7 @@ package httpapi_test
 
 import (
 	"bytes"
+	"crypto/x509"
 	"io"
 	"log/slog"
 	"net/http"
@@ -31,11 +32,17 @@ type gateway struct {
 
 func newGateway(t *testing.T) *gateway {
 	t.Helper()
+	return startGateway(t, httptest.NewServer)
+}
+
+// startGateway serves the fake gateway with start: httptest.NewServer or httptest.NewTLSServer.
+func startGateway(t *testing.T, start func(http.Handler) *httptest.Server) *gateway {
+	t.Helper()
 	g := &gateway{respond: func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"projects":[{"projectId":"demo"}]}`))
 	}}
-	g.server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	g.server = start(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		g.mu.Lock()
 		g.calls = append(g.calls, r.Clone(r.Context()))
 		g.mu.Unlock()
@@ -90,10 +97,17 @@ func newPortal(t *testing.T) *portal {
 // startPortal serves the handler over HTTPS when secure is set, as in production.
 func startPortal(t *testing.T, secure bool) *portal {
 	t.Helper()
+	return servePortal(t, secure, newGateway(t), nil)
+}
+
+// servePortal serves the handler in front of the given gateway, trusting gatewayRoots when it
+// calls it.
+func servePortal(t *testing.T, secure bool, gateway *gateway, gatewayRoots *x509.CertPool) *portal {
+	t.Helper()
 	clock := apptest.NewClock()
 	p := &portal{
 		t:         t,
-		gateway:   newGateway(t),
+		gateway:   gateway,
 		provider:  apptest.NewProvider(),
 		exchanger: &apptest.Exchanger{Clock: clock},
 		clock:     clock,
@@ -116,6 +130,7 @@ func startPortal(t *testing.T, secure bool) *portal {
 		ExternalURL:    mustURL(t, p.server.URL),
 		GatewayURL:     mustURL(t, p.gateway.server.URL),
 		GatewayTimeout: 2 * time.Second,
+		RootCAs:        gatewayRoots,
 		Services:       []string{"cloudresourcemanager", "iam"},
 		Console: fstest.MapFS{
 			"index.html":    {Data: []byte("<html>console</html>")},

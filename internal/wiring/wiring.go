@@ -2,6 +2,8 @@ package wiring
 
 import (
 	"context"
+	"crypto/tls"
+	"crypto/x509"
 	"errors"
 	"io/fs"
 	"log/slog"
@@ -34,7 +36,7 @@ var services = []string{"cloudresourcemanager", "iam"}
 
 // Run serves the portal until ctx is cancelled.
 func Run(ctx context.Context, config Config, console fs.FS, logger *slog.Logger) error {
-	outbound := &http.Client{Timeout: outboundTimeout}
+	outbound := outboundClient(config.RootCAs)
 	provider := oidc.New(oidc.Config{
 		IssuerURL:    config.IssuerURL,
 		ClientID:     config.ClientID,
@@ -58,6 +60,7 @@ func Run(ctx context.Context, config Config, console fs.FS, logger *slog.Logger)
 			ExternalURL:    config.ExternalURL,
 			GatewayURL:     config.GatewayURL,
 			GatewayTimeout: config.GatewayTimeout,
+			RootCAs:        config.RootCAs,
 			Services:       services,
 			Console:        console,
 			Ready:          provider.Ready,
@@ -86,6 +89,16 @@ func Run(ctx context.Context, config Config, console fs.FS, logger *slog.Logger)
 		return err
 	}
 	return nil
+}
+
+// outboundClient calls the identity provider and the token exchange, trusting roots when a CA
+// bundle is configured and the system's authorities otherwise.
+func outboundClient(roots *x509.CertPool) *http.Client {
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	if roots != nil {
+		transport.TLSClientConfig = &tls.Config{RootCAs: roots, MinVersion: tls.VersionTLS12}
+	}
+	return &http.Client{Timeout: outboundTimeout, Transport: transport}
 }
 
 // loadProvider retries until the identity provider's metadata is loaded; the portal reports

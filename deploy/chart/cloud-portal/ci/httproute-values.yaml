@@ -7,7 +7,7 @@ oidc:
   existingSecret:
     name: cloud-portal-oidc
 federation:
-  audience: //iam.googleapis.com/locations/global/workforcePools/people/providers/idp
+  audience: //iam.googleapis.com/locations/global/workforcePools/people/providers/corp-idp
 exposure:
   type: httpRoute
   httpRoute:

@@ -6,6 +6,8 @@ IMAGE ?= cloud-portal:dev
 GO_PACKAGES := ./cmd/... ./internal/... ./web
 CHART := deploy/chart/cloud-portal
 GATEWAY_URL ?=
+# The commit a packaged chart is the version of.
+COMMIT ?= $(shell git rev-parse HEAD)
 
 .PHONY: build
 build: web ## Build the console, then the portal binary embedding it
@@ -60,9 +62,17 @@ chart-lint: ## Lint the chart and validate what it renders, for each exposure ty
 			| kubeconform -strict -summary -ignore-missing-schemas || exit 1; \
 	done
 
+.PHONY: chart-package
+chart-package: ## Package the chart as version 0.0.0-g<commit>, which runs the image of that commit
+	helm package $(CHART) --version 0.0.0-g$(COMMIT) --app-version $(COMMIT) --destination bin
+
 .PHONY: image
 image: ## Build the container image
 	docker build --tag $(IMAGE) .
+
+.PHONY: e2e-local
+e2e-local: image ## Drive the console with a browser against cloud-in-k8s and Keycloak on a kind cluster
+	IMAGE=$(IMAGE) test/e2e/run.sh
 
 .PHONY: help
 help:

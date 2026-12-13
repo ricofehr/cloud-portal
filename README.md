@@ -4,8 +4,8 @@ The web console of [cloud-in-k8s](https://github.com/ricofehr/cloud-in-k8s), a p
 speaks the Google Cloud API on top of Kubernetes. It follows the layout of the Google Cloud
 console and shows only the services cloud-in-k8s implements.
 
-**Status: first service areas.** Projects and IAM are implemented. Signing in needs identity
-federation in cloud-in-k8s, which is not available yet; see [Limits](#limits).
+**Status: first service areas.** Projects and IAM are implemented, and an end-to-end suite signs
+in and works through them against a real cloud-in-k8s; see [Limits](#limits).
 
 ## What it does
 
@@ -39,24 +39,27 @@ and the technologies used.
 
 ## Install
 
-Requirements: a cloud-in-k8s gateway with identity federation, an OpenID Connect provider with a
-confidential client for the portal, and a Secret holding the client secret.
+Requirements: a cloud-in-k8s gateway with workforce identity federation, an OpenID Connect
+provider with a confidential client for the portal, and a Secret holding the client secret.
+
+The chart is published as an OCI artifact for every commit of the default branch, as version
+`0.0.0-g<commit>`; that version runs the image built from the same commit.
 
 ```sh
-helm install cloud-portal deploy/chart/cloud-portal \
+helm install cloud-portal oci://ghcr.io/<owner>/charts/cloud-portal --version 0.0.0-g<commit> \
   --namespace cloud-portal \
-  --set image.repository=ghcr.io/example/cloud-portal \
-  --set image.tag=<commit> \
+  --set image.repository=ghcr.io/<owner>/cloud-portal \
   --set externalURL=https://console.example.com \
   --set gateway.url=http://cloud-in-k8s-gateway.cloud-in-k8s.svc \
   --set oidc.issuerURL=https://idp.example.com/realms/cloud \
   --set oidc.clientID=cloud-portal \
   --set oidc.existingSecret.name=cloud-portal-oidc \
-  --set federation.audience=//iam.googleapis.com/locations/global/workforcePools/people/providers/idp
+  --set federation.audience=//iam.googleapis.com/locations/global/workforcePools/people/providers/corp-idp
 ```
 
-The full procedure, with the provider and Secret prerequisites, exposure through an Ingress or a
-Gateway API route, and an Argo CD example, is in [docs/install.md](docs/install.md).
+The full procedure, with the provider and Secret prerequisites, a private certificate authority
+for the provider or the gateway, exposure through an Ingress or a Gateway API route, installing
+from a checkout, and an Argo CD example, is in [docs/install.md](docs/install.md).
 
 ## Documentation
 
@@ -69,16 +72,30 @@ Gateway API route, and an Argo CD example, is in [docs/install.md](docs/install.
 
 ## Development
 
-Requirements: Go 1.27, Node.js 26, `golangci-lint`, `helm`, `kubeconform`.
+Requirements: Go 1.27, Node.js 26, `golangci-lint`, `helm`, `kubeconform`; Docker and kind for
+the image and the end-to-end suite.
 
 ```sh
 make build        # console, then the binary embedding it: bin/portal
 make test         # Go and console unit tests
 make lint         # golangci-lint and eslint
-make chart-lint   # helm lint and kubeconform, for each exposure type
+make chart-lint   # helm lint and kubeconform, for each values file of the chart's ci/ folder
+make chart-package  # the chart as bin/cloud-portal-0.0.0-g<commit>.tgz, as CI publishes it
 make api-types    # regenerate the console's API types from web/openapi/cloud-in-k8s.json
+make e2e-local    # the end-to-end suite, see below
 make help         # the main targets
 ```
+
+### End-to-end suite
+
+`make e2e-local` builds the image and runs `test/e2e/run.sh`: on a kind cluster it installs
+Keycloak over HTTPS with a test realm, cloud-in-k8s at a pinned commit with a declared workforce
+pool, and the portal from this checkout's chart, then a browser (Playwright, Chromium) signs in
+as a platform administrator, creates a project, grants a role to a group, creates a service
+account and a key, deletes the project and signs out; a second person, in no group, gets the
+permission-denied state. It needs Docker, kind, kubectl, helm, git, curl, jq, openssl and Node.js; every
+certificate, key and password is made for the run under `test/e2e/.work/`. CI runs it on every
+pull request (job `e2e`). How it is put together is in [DEEP.md](DEEP.md#testing).
 
 Repository layout:
 
@@ -88,6 +105,7 @@ internal/         backend: domain, application, infrastructure, wiring
 web/              console (React + TypeScript); web/dist is embedded into the binary
 deploy/           Helm chart and Argo CD example
 test/chart/       chart install test, run on kind by CI
+test/e2e/         end-to-end suite: cluster script, realm template, Playwright specs
 docs/, DEEP.md    documentation
 openspec/         specifications and changes
 ```
@@ -114,7 +132,10 @@ Changes are specified with [OpenSpec](https://github.com/Fission-AI/OpenSpec) un
 
 ## Limits
 
-- **Sign-in does not work against cloud-in-k8s yet.** It has no identity federation at the time
-  of writing; the portal is built against the token exchange it is expected to offer.
 - **One replica.** Sessions are kept in the portal's memory, and a restart signs everyone out.
-- **No end-to-end test yet**; it follows identity federation in cloud-in-k8s.
+- **No numbered releases.** The image and the chart are published per commit of the default
+  branch.
+
+## License
+
+[MIT](LICENSE).

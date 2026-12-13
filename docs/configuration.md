@@ -14,10 +14,20 @@ at fault.
 | `PORTAL_OIDC_CLIENT_ID` | `oidc.clientID` | required | Confidential client registered for the portal. |
 | `PORTAL_OIDC_CLIENT_SECRET_FILE` | `oidc.existingSecret` | required | File holding the client secret. The secret is never taken as a plain value and never logged. |
 | `PORTAL_FEDERATION_AUDIENCE` | `federation.audience` | required | Workforce pool provider: `//iam.googleapis.com/locations/global/workforcePools/<pool>/providers/<provider>`. |
+| `PORTAL_CA_BUNDLE_FILE` | `caBundle.existingConfigMap` | none | PEM file of certificate authorities trusted **in addition to** the system's when the portal calls the identity provider and the gateway. The portal exits at start when the file cannot be read or holds no certificate. |
 | `PORTAL_SESSION_IDLE_TIMEOUT` | `session.idleTimeout` | `1h` | A session ends after this long without a request. Must not exceed the maximum lifetime. |
 | `PORTAL_SESSION_MAX_LIFETIME` | `session.maxLifetime` | `8h` | A session ends at the latest after this long. |
 
 Durations use Go's syntax (`30s`, `15m`, `8h`).
+
+## Private certificate authorities
+
+An identity provider or a gateway served over HTTPS with a certificate of a private authority is
+refused unless that authority is in the CA bundle: with an unknown provider the portal stays not
+ready and sign-in answers 503; with an unknown gateway sign-in cannot obtain the platform
+credential and API calls answer 502. The bundle is read once, at start; restart the portal after
+changing it. The chart takes it from an existing ConfigMap, `caBundle.existingConfigMap.name`
+and `.key` (default `ca.crt`), mounted read-only; it never takes a bundle as a value.
 
 ## Health
 

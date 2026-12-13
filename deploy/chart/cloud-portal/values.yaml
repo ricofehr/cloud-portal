@@ -31,6 +31,14 @@ federation:
   # //iam.googleapis.com/locations/global/workforcePools/<pool>/providers/<provider>
   audience: ""
 
+caBundle:
+  # ConfigMap holding a PEM bundle of certificate authorities the portal trusts in addition to
+  # the system's, for an identity provider or a gateway served with a private certificate.
+  # Optional; the chart never takes a bundle as a value.
+  existingConfigMap:
+    name: ""
+    key: ca.crt
+
 session:
   # A session ends after this long without a request, and at the latest after maxLifetime.
   idleTimeout: 1h

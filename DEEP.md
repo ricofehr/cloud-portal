@@ -246,6 +246,10 @@ Details that matter:
   allow-list for request headers and another for answer headers, a response header timeout, and an error handler that answers a generic 502.
 - **Configuration is validated as a whole** and every problem is reported at once, each naming
   its setting.
+- **Private certificate authorities.** `PORTAL_CA_BUNDLE_FILE` names a PEM file whose
+  certificates are added to a copy of the system's pool at start. That pool is used by the one
+  outbound client (provider discovery, token and key calls, the token exchange) and by the
+  proxy's transport; without the setting both use the system's authorities alone.
 
 ## Console
 
@@ -309,17 +313,22 @@ web/src/test            MSW server and a fake backend for the tests
 - **Chart.** `deploy/chart/cloud-portal`: a single-replica `Recreate` Deployment with liveness
   and readiness probes, a read-only root filesystem and the restricted Pod Security Standard; a
   Service; an optional Ingress or Gateway API HTTPRoute whose host comes from `externalURL`. The
-  client secret is mounted from an existing Secret.
+  client secret is mounted from an existing Secret, and the optional CA bundle from an existing
+  ConfigMap. `Chart.yaml` in git stays at `0.1.0`; the pipeline packages it as version
+  `0.0.0-g<commit>` with the commit as application version, which is the default image tag, and
+  pushes it to `oci://ghcr.io/<owner>/charts`. That version is a valid semantic version, sorts
+  below any numbered release, and names exactly one commit.
 - **Pipeline** (`.github/workflows/ci.yml`):
 
   | Job | Proves |
   |---|---|
   | `backend` | `golangci-lint`, `go test -race` |
   | `web` | generated types are current, `eslint`, tests, type-check and build |
-  | `chart` | `helm lint`, and `kubeconform` on the manifests of each exposure type |
+  | `chart` | `helm lint`, and `kubeconform` on the manifests of each exposure type and with a CA bundle |
   | `image` | the image builds, runs with a read-only root filesystem as a non-root user, serves the console and the API path, and reports not ready without a provider |
   | `install` | the chart installs on kind in a namespace enforcing the restricted Pod Security Standard, the portal becomes ready and answers through its Service |
-  | `publish` | pushes the image, tagged with the commit, from the default branch only and only when every other job passed |
+  | `e2e` | the [end-to-end suite](#end-to-end-suite): a browser signs in and works through the console against Keycloak and cloud-in-k8s on kind |
+  | `publish` | pushes the image, tagged with the commit, then the chart of that commit, from the default branch only and only when every other job passed |
 
 ## Testing
 
@@ -328,13 +337,64 @@ web/src/test            MSW server and a fake backend for the tests
 | Use cases | Fakes of the ports and a clock moved by hand: expiry, renewal, rotation, refusals, bounds | `internal/application` |
 | OIDC adapter | An in-process issuer signing real tokens: bad signature, audience, issuer, nonce, expiry, refused refresh | `internal/infrastructure/oidc` |
 | Token exchange | `httptest`: the exact form sent, refusals, malformed answers | `internal/infrastructure/sts` |
-| HTTP layer | The real handler and use cases, a browser-like client with a cookie jar, a fake gateway recording what reaches it; one test serves it over TLS | `internal/infrastructure/httpapi` |
-| Configuration | Every setting missing or inconsistent, the secret never printed | `internal/wiring` |
+| HTTP layer | The real handler and use cases, a browser-like client with a cookie jar, a fake gateway recording what reaches it; one test serves it over TLS, another puts the gateway behind a certificate only the configured authorities vouch for | `internal/infrastructure/httpapi` |
+| Configuration | Every setting missing or inconsistent, the secret never printed, an unreadable, empty or certificate-less CA bundle | `internal/wiring` |
+| Assembly | The portal as `Run` assembles it, against an identity provider and a gateway served over TLS: sign-in and an API call succeed with their certificate as CA bundle, the provider is refused without it | `internal/wiring` |
 | Console | Component and hook tests against a fake backend (MSW): each scenario of the specs | `web/src/**/*.test.ts(x)` |
 | Image and chart | CI jobs `image` and `install` | `.github/workflows/ci.yml`, `test/chart` |
+| End to end | A browser against the real platform and a real identity provider, see below | `test/e2e` |
 
-Every scenario of the specs under `openspec/` maps to one of these. There is no test driving a
-real browser against a real cloud-in-k8s yet; see the limits below.
+Every scenario of the specs under `openspec/` maps to one of these.
+
+### End-to-end suite
+
+`make e2e-local` (CI job `e2e`) builds the image and runs `test/e2e/run.sh`, which puts three
+installations on one kind cluster and drives the console with Playwright. Nothing is stubbed
+between the browser and cloud-in-k8s.
+
+```
+ runner
+   Playwright (Chromium)  --host-resolver-rules-->  port-forwards
+        |                                              |
+        | http://localhost:18080   portal              | https://idp.e2e.svc.cluster.local
+        v                                              v
+ kind cluster
+   namespace e2e-portal     portal (this checkout's chart and image, restricted Pod Security)
+   namespace cloud-in-k8s   gateway, controller, bootstrap (pinned commit and image)
+   namespace e2e            Keycloak (development mode, HTTPS, imported realm)
+```
+
+- **One issuer for everyone.** cloud-in-k8s only accepts an HTTPS issuer, and the browser, the
+  portal and the token's `iss` must agree on it. Keycloak is served in the cluster as
+  `https://idp.e2e.svc.cluster.local`, with a certificate of an authority the script creates.
+  The portal trusts it through `caBundle.existingConfigMap`, so the suite also proves the CA
+  bundle in a cluster. The browser reaches the same name through a port-forward and Chromium's
+  `--host-resolver-rules`, and ignores certificate errors; only the browser does.
+- **Keys known before installation.** The script generates the realm's signing key, writes it
+  into the realm import (`realm.json.tmpl`) and derives the key set from it. cloud-in-k8s is
+  installed with the declared pool `people`, the declared provider `corp-idp` carrying those keys
+  inline, and the group `admins` as platform administrator: its gateway never calls Keycloak.
+  Before the browser starts, the script checks that Keycloak states the expected issuer and
+  signs with that key.
+- **The realm** `cloud` has a confidential client `cloud-portal` (authorization code flow, PKCE
+  `S256`, a mapper putting group names in the ID token's `groups` claim), the groups `admins`
+  and `dev`, and two people: `alice` in `admins`, `carol` in no group.
+- **Throwaway credentials.** The authority, the certificates, the signing key, the client secret
+  and the passwords are generated for each run under `test/e2e/.work/`, which git ignores.
+- **Pins.** The cloud-in-k8s commit and its image (by digest) are two variables at the top of
+  `run.sh`, moved together with the vendored API description; the Keycloak image is pinned by
+  digest in `keycloak.yaml`.
+
+Two specs run one after the other against that installation:
+
+| Spec | What the browser does |
+|---|---|
+| `01-administrator` | Opens the console, is sent to Keycloak, signs in as `alice`, sees who is signed in; creates a project and waits for the operation's success notification; selects it; grants `roles/viewer` to the group `dev` and sees it listed; creates a service account; creates a key and checks a file is downloaded; deletes the project by typing its id; signs out, confirms at Keycloak's logout page and lands on its sign-in page |
+| `02-person-without-rights` | Signs in as `carol`, opens the IAM page of the platform's own project, sees the permission-denied state; goes to Manage Resources, which lists no project, and back |
+
+Console elements are found by role and label, as a person would; Keycloak's forms by the ids
+its themes keep. When the script fails it prints the pods, events and logs of the three
+namespaces, and CI keeps Playwright's traces and screenshots as an artifact.
 
 ## Technologies
 
@@ -346,7 +406,7 @@ real browser against a real cloud-in-k8s yet; see the limits below.
 | `github.com/coreos/go-oidc/v3` | 3.22 | OpenID Connect discovery and ID token verification (signature through the provider's keys, issuer, audience, expiry). |
 | `golang.org/x/oauth2` | 0.38 | Authorization code exchange with PKCE, refresh. |
 | `golang.org/x/sync/singleflight` | 0.25 | One renewal shared among the concurrent requests of a session. |
-| `github.com/go-jose/go-jose/v4` | 4.1 | Indirect, through go-oidc; used directly only by the tests' in-process issuer. |
+| `github.com/go-jose/go-jose/v4` | 4.1 | Used by go-oidc; this module imports it only in tests, for their in-process issuers. |
 | `golangci-lint` | 2.15 | Linting and formatting: `gofmt`, `goimports`, `gosec`, `errorlint`, `bodyclose`, `depguard` for the layer rules, and others. |
 
 No web framework, no ORM, no database.
@@ -375,8 +435,10 @@ No global state library, no CSS framework beyond MUI, nothing loaded from a CDN.
 | Docker (multi-stage), distroless `static-debian12:nonroot` | The image. |
 | Helm 3 | The chart. |
 | `kubeconform` | Validating rendered manifests against Kubernetes schemas. |
-| kind | The disposable cluster of the `install` job. |
-| GitHub Actions, GitHub Container Registry | Pipeline and image registry. Actions are pinned by commit. |
+| kind | The disposable cluster of the `install` and `e2e` jobs. |
+| Playwright (Chromium), in `test/e2e` only | The browser of the end-to-end suite. |
+| Keycloak, in the end-to-end suite | The identity provider people sign in at, pinned by digest. |
+| GitHub Actions, GitHub Container Registry | Pipeline, image registry and chart registry (OCI). Actions are pinned by commit. |
 | Argo CD (example only) | `deploy/argocd/application.yaml` shows a GitOps installation. |
 | OpenSpec | Changes are specified under `openspec/` before they are built. |
 
@@ -385,16 +447,14 @@ No global state library, no CSS framework beyond MUI, nothing loaded from a CDN.
 | System | Role |
 |---|---|
 | cloud-in-k8s | The platform: the gateway the portal forwards to, and the IAM that authorizes each person. |
-| An OpenID Connect provider (Keycloak is the intended one) | Where people sign in. Any compliant provider with the authorization code flow, PKCE, refresh tokens and RP-initiated logout should do. |
+| An OpenID Connect provider (Keycloak is the intended one, and the one the end-to-end suite runs) | Where people sign in. Any compliant provider with the authorization code flow, PKCE, refresh tokens and RP-initiated logout should do. |
 
 ## Limits and what is next
 
-- **Nobody can sign in for real yet.** cloud-in-k8s does not implement identity federation at
-  the time of writing. The token exchange targets the contract described above, which is an
-  assumption until cloud-in-k8s implements it; it is isolated in `internal/infrastructure/sts`
-  and one configuration value.
-- **No end-to-end test.** Once federation exists: kind, cloud-in-k8s, a provider with a test
-  realm, and a browser signing in and working through the console.
+- **The end-to-end suite covers the main journey, not every page**: editing, disabling,
+  revoking and the roles pages stay with the component tests. It pins one cloud-in-k8s commit,
+  moved by hand.
+- **No numbered releases.** The image and the chart are published per commit.
 - **One replica.** Sessions live in memory. A shared session store is the way to more replicas.
 - **Actions are not hidden** when the person lacks a permission; the platform's answer is shown.
 - **Services.** Projects and IAM today. Networks and firewall rules, routers and NAT, images and

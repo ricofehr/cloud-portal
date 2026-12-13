@@ -1,9 +1,11 @@
 package httpapi_test
 
 import (
+	"crypto/x509"
 	"errors"
 	"io"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -302,6 +304,27 @@ func TestProxyAnswersAGenericErrorWhenTheGatewayIsDown(t *testing.T) {
 	}
 	if strings.Contains(body, address) || strings.Contains(body, "dial") {
 		t.Errorf("the answer leaks internals: %s", body)
+	}
+}
+
+func TestProxyReachesAGatewayOfAPrivateAuthorityOnlyThroughTheConfiguredAuthorities(t *testing.T) {
+	gateway := startGateway(t, httptest.NewTLSServer)
+	roots := x509.NewCertPool()
+	roots.AddCert(gateway.server.Certificate())
+
+	trusting := servePortal(t, false, gateway, roots)
+	trusting.signIn("/")
+	if response := trusting.get("/api/iam/v1/roles"); response.StatusCode != http.StatusOK {
+		t.Errorf("with the gateway's authority configured: status = %d", response.StatusCode)
+	}
+
+	systemOnly := servePortal(t, false, gateway, nil)
+	systemOnly.signIn("/")
+	if response := systemOnly.get("/api/iam/v1/roles"); response.StatusCode != http.StatusBadGateway {
+		t.Errorf("without it: status = %d", response.StatusCode)
+	}
+	if calls := len(gateway.received()); calls != 1 {
+		t.Errorf("the gateway received %d calls, want the trusted one only", calls)
 	}
 }
 

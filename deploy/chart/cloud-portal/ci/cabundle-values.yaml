@@ -1,0 +1,14 @@
+externalURL: https://console.example.com
+gateway:
+  url: https://cloud.example.com
+oidc:
+  issuerURL: https://idp.example.com/realms/cloud
+  clientID: cloud-portal
+  existingSecret:
+    name: cloud-portal-oidc
+federation:
+  audience: //iam.googleapis.com/locations/global/workforcePools/people/providers/corp-idp
+caBundle:
+  existingConfigMap:
+    name: private-authorities
+    key: bundle.pem

@@ -1,0 +1,68 @@
+{
+  "realm": "cloud",
+  "enabled": true,
+  "sslRequired": "all",
+  "privateKey": "@@REALM_PRIVATE_KEY@@",
+  "certificate": "@@REALM_CERTIFICATE@@",
+  "groups": [
+    { "name": "admins" },
+    { "name": "dev" }
+  ],
+  "users": [
+    {
+      "username": "alice",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Alice",
+      "lastName": "Example",
+      "email": "alice@example.com",
+      "credentials": [{ "type": "password", "value": "@@ALICE_PASSWORD@@", "temporary": false }],
+      "groups": ["/admins"]
+    },
+    {
+      "username": "carol",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Carol",
+      "lastName": "Example",
+      "email": "carol@example.com",
+      "credentials": [{ "type": "password", "value": "@@CAROL_PASSWORD@@", "temporary": false }]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "cloud-portal",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "@@CLIENT_SECRET@@",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["@@PORTAL_URL@@/auth/callback"],
+      "webOrigins": [],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "@@PORTAL_URL@@/"
+      },
+      "defaultClientScopes": ["basic", "profile", "email"],
+      "optionalClientScopes": [],
+      "protocolMappers": [
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "config": {
+            "claim.name": "groups",
+            "full.path": "false",
+            "id.token.claim": "true",
+            "access.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+# The identity provider of the end-to-end suite: Keycloak in development mode, served over HTTPS
+# as https://idp.e2e.svc.cluster.local with the certificate and the realm that run.sh creates
+# (Secrets idp-tls and idp-realm). Nothing here is meant for anything but the suite.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: idp
+  namespace: e2e
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: idp
+  template:
+    metadata:
+      labels:
+        app: idp
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 0
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: keycloak
+          image: quay.io/keycloak/keycloak:26.8.2@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43
+          args:
+            - start-dev
+            - --import-realm
+            - --http-enabled=false
+            - --https-port=8443
+            - --https-certificate-file=/etc/idp/tls/tls.crt
+            - --https-certificate-key-file=/etc/idp/tls/tls.key
+            # The issuer of every token, whatever address a request arrives at: the portal reaches
+            # the Service, the browser a port-forward.
+            - --hostname=https://idp.e2e.svc.cluster.local
+          ports:
+            - name: https
+              containerPort: 8443
+          # Ready once the imported realm is served, not merely once the server listens.
+          startupProbe:
+            httpGet:
+              scheme: HTTPS
+              path: /realms/cloud/.well-known/openid-configuration
+              port: https
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              scheme: HTTPS
+              path: /realms/cloud/.well-known/openid-configuration
+              port: https
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              memory: 2Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tls
+              mountPath: /etc/idp/tls
+              readOnly: true
+            - name: realm
+              mountPath: /opt/keycloak/data/import
+              readOnly: true
+      volumes:
+        - name: tls
+          secret:
+            secretName: idp-tls
+        - name: realm
+          secret:
+            secretName: idp-realm
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: idp
+  namespace: e2e
+spec:
+  selector:
+    app: idp
+  ports:
+    - name: https
+      port: 443
+      targetPort: https

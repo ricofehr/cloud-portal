@@ -27,7 +27,7 @@ func validEnv(t *testing.T) map[string]string {
 		"PORTAL_OIDC_ISSUER_URL":         "https://idp.example.com/realms/cloud",
 		"PORTAL_OIDC_CLIENT_ID":          "portal",
 		"PORTAL_OIDC_CLIENT_SECRET_FILE": secretFile,
-		"PORTAL_FEDERATION_AUDIENCE":     "//iam.googleapis.com/locations/global/workforcePools/people/providers/idp",
+		"PORTAL_FEDERATION_AUDIENCE":     "//iam.googleapis.com/locations/global/workforcePools/people/providers/corp-idp",
 	}
 }
 
@@ -114,6 +114,41 @@ func TestLoadConfigRejectsAnEmptySecretFile(t *testing.T) {
 		t.Fatalf("emptying the secret file: %v", err)
 	}
 	if _, err := load(env); err == nil || !strings.Contains(err.Error(), "names an empty file") {
+		t.Errorf("got %v", err)
+	}
+}
+
+func TestLoadConfigTrustsTheSystemAuthoritiesWithoutABundle(t *testing.T) {
+	config, err := load(validEnv(t))
+	if err != nil {
+		t.Fatalf("LoadConfig: %v", err)
+	}
+	if config.RootCAs != nil {
+		t.Errorf("a pool of authorities was built without a bundle")
+	}
+}
+
+func TestLoadConfigRejectsABundleWithoutCertificates(t *testing.T) {
+	cases := map[string]struct{ content, want string }{
+		"empty":          {"", "PORTAL_CA_BUNDLE_FILE names a file that holds no certificate"},
+		"no certificate": {"-----BEGIN PUBLIC KEY-----\nAAAA\n-----END PUBLIC KEY-----\n", "PORTAL_CA_BUNDLE_FILE names a file that holds no certificate"},
+	}
+	for label, c := range cases {
+		env := validEnv(t)
+		env["PORTAL_CA_BUNDLE_FILE"] = filepath.Join(t.TempDir(), "ca.crt")
+		if err := os.WriteFile(env["PORTAL_CA_BUNDLE_FILE"], []byte(c.content), 0o600); err != nil {
+			t.Fatalf("writing the bundle: %v", err)
+		}
+		if _, err := load(env); err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s: %v", label, err)
+		}
+	}
+}
+
+func TestLoadConfigRejectsAnUnreadableBundle(t *testing.T) {
+	env := validEnv(t)
+	env["PORTAL_CA_BUNDLE_FILE"] = "/nonexistent/ca.crt"
+	if _, err := load(env); err == nil || !strings.Contains(err.Error(), "PORTAL_CA_BUNDLE_FILE names a file that cannot be read") {
 		t.Errorf("got %v", err)
 	}
 }
