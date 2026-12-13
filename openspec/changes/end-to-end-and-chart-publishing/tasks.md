@@ -8,7 +8,7 @@
 ## 2. Identifiers and licence
 
 - [x] 2.1 Replace the example provider id `idp` by `corp-idp` in docs, chart example values, the install test and test fixtures; verify no `providers/idp` remains and the gates pass
-- [ ] 2.2 Add the MIT `LICENSE` and name it in the README; verify GitHub detects it after the push
+- [x] 2.2 Add the MIT `LICENSE` and name it in the README; verify GitHub detects it after the push
 
 ## 3. End-to-end suite
 
@@ -25,7 +25,7 @@
 
 - [x] 5.1 Remove the "sign-in does not work yet" limits from README and DEEP.md and describe the end-to-end suite; verify every statement against the suite
 - [x] 5.2 Run `openspec validate end-to-end-and-chart-publishing --strict` and walk every scenario of the delta specs against a test or a suite step; verify none is left without one
-- [ ] 5.3 After merge: the chart version of the merge commit is in the registry and installs the image of that commit
+- [x] 5.3 After merge: the chart version of the merge commit is in the registry and installs the image of that commit
 
 ## Workflow follow-up
 
