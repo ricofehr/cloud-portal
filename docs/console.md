@@ -31,8 +31,8 @@ is remembered in the browser.
 - **Creating an instance.** Pick the zone first: the machine types, disk types, existing disks
   and subnetworks offered follow it. The boot disk is either a new disk from an image or an image
   family (a family resolves to its newest ready image), or an existing unattached disk of the
-  zone. The instance gets one network interface, on a subnetwork of the zone's region; networks
-  and subnetworks are managed with `gcloud` or Terraform for now.
+  zone. The instance gets one network interface, on a subnetwork of the zone's region. A new
+  project has no network: when the region has none, the form links to the VPC networks page.
 - **Guest configuration.** SSH keys, a startup script and cloud-init user data are stored as the
   metadata keys `ssh-keys`, `startup-script` and `user-data`. A metadata change on a running
   instance applies at its next boot.
@@ -49,6 +49,30 @@ is remembered in the browser.
 - **Images.** The platform cannot list its image projects, so the portal is told which ones to
   show (`imageProjects`, see [configuration](configuration.md)). A configured project the
   platform does not know shows an error, the others still show.
+
+## VPC network
+
+| Page | Address | Scope | What it does |
+|---|---|---|---|
+| VPC networks | `/networking/networks` | project | Lists the networks with their subnet mode, subnetworks and regions. Creates a network. |
+| VPC network | `/networking/networks/<name>` | project | Shows a network, its subnetworks and its firewall rules. Adds and deletes subnetworks; deletes the network. |
+| Firewall | `/networking/firewalls` | project | Lists the firewall rules. Creates, edits, enables, disables and deletes a rule. |
+
+- **Subnet mode.** An auto mode network gets one subnetwork per region, named after the network.
+  A custom mode network starts empty: add its subnetworks on the network's page. Routing is
+  regional and the MTU 1460, as the platform sets them.
+- **Subnetwork ranges.** One IPv4 range from `/8` to `/29`, written at its network address. The
+  console checks the notation; the platform refuses overlapping and reserved ranges, and the
+  console shows its message.
+- **Deleting a network** asks you to type its name. The platform refuses while firewall rules,
+  routers or subnetworks you added still use it; the console shows which.
+- **Firewall rules.** Protocols are entered one per line, `tcp` and `udp` with optional ports
+  (`tcp:22,8000-8080`), or all protocols at once. An ingress rule without source ranges or tags
+  matches every address; an egress rule has destination ranges instead. A rule without target
+  tags applies to every instance of its network.
+- **Editing a rule** replaces it with what the form holds. Name, network and direction cannot
+  change. Rules carry no fingerprint, so the last save wins; the form loads the rule fresh when it
+  opens. Enable and disable change only that flag.
 
 ## Behaviour worth knowing
 
@@ -76,8 +100,11 @@ is remembered in the browser.
 - No organizations or folders: Manage Resources is a flat list of projects.
 - Predefined roles only: no custom roles, no IAM conditions.
 - No audit logs, quotas, billing or API enablement pages.
-- Compute Engine has VM instances, disks and images only: no networks, firewall, NAT or address
-  pages yet, no SSH in the browser, no instance templates, snapshots or custom images. Cloud SQL
-  and Pub/Sub are not offered because cloud-in-k8s does not serve them.
+- Compute Engine has VM instances, disks and images only: no SSH in the browser, no instance
+  templates, snapshots or custom images. No Cloud NAT or external address pages yet.
+- VPC networks offer what the platform serves: regional routing, one IPv4 range per subnetwork,
+  firewall rules on network tags. No IPv6, secondary ranges, Private Google Access, flow logs,
+  service-account targets or firewall logging.
+- Cloud SQL and Pub/Sub are not offered because cloud-in-k8s does not serve them.
 - `allUsers` and `allAuthenticatedUsers` are displayed when a policy holds them but cannot be
   granted from the console.

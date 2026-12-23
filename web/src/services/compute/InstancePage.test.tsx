@@ -40,6 +40,7 @@ test('the details of an instance are shown', async () => {
   expect(details.getByRole('row', { name: /^Machine type e2-small/ })).toBeInTheDocument();
   expect(details.getByRole('row', { name: /^Internal IP 10\.128\.0\.2/ })).toBeInTheDocument();
   expect(details.getByRole('row', { name: /^Network default/ })).toBeInTheDocument();
+  expect(details.getByRole('link', { name: 'default' })).toHaveAttribute('href', '/networking/networks/default?project=my-project');
   expect(details.getByRole('row', { name: /^Subnetwork default/ })).toBeInTheDocument();
   expect(details.getByRole('row', { name: /^Network tags http/ })).toBeInTheDocument();
   expect(details.getByRole('row', { name: /^Labels env: dev/ })).toBeInTheDocument();

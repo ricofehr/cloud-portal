@@ -4,6 +4,8 @@ import type { Disk } from '../services/compute/disks';
 import type { Image } from '../services/compute/images';
 import type { AttachedDisk, Instance, MetadataItem } from '../services/compute/instances';
 import type { DiskType, MachineType, Subnetwork, Zone } from '../services/compute/locations';
+import type { Firewall } from '../services/network/firewalls';
+import type { Network } from '../services/network/networks';
 import type { Policy } from '../services/iam/policy';
 import type { Role } from '../services/iam/roles';
 import type { ServiceAccount, ServiceAccountKey } from '../services/iam/serviceAccounts';
@@ -60,6 +62,12 @@ const zone = (name: string): Zone => ({ name, region: `${LINK}/projects/any/regi
 
 export const ZONES: Zone[] = [zone('us-central1-a'), zone('us-central1-b'), zone('europe-west1-b')];
 
+/** The regions of `ZONES`, with the range an auto mode network gets in each. */
+export const REGIONS = [
+  { name: 'us-central1', autoRange: '10.128.0.0/20' },
+  { name: 'europe-west1', autoRange: '10.132.0.0/20' },
+];
+
 export const MACHINE_TYPES: MachineType[] = [
   { name: 'e2-small', description: '2 vCPUs, 2 GB RAM', guestCpus: 2, memoryMb: 2048 },
   { name: 'e2-standard-4', description: '4 vCPUs, 16 GB RAM', guestCpus: 4, memoryMb: 16384 },
@@ -81,6 +89,38 @@ export function subnetwork(projectId: string, region: string, name: string, netw
     region: `${LINK}/projects/${projectId}/regions/${region}`,
     ipCidrRange: '10.128.0.0/20',
   };
+}
+
+export function network(name: string, overrides: Partial<Network> = {}): Network {
+  return {
+    name,
+    autoCreateSubnetworks: false,
+    routingConfig: { routingMode: 'REGIONAL' },
+    mtu: 1460,
+    creationTimestamp: '2026-12-01T09:00:00Z',
+    ...overrides,
+  };
+}
+
+export function firewall(projectId: string, name: string, networkName: string, overrides: Partial<Firewall> = {}): Firewall {
+  return {
+    name,
+    network: `${LINK}/projects/${projectId}/global/networks/${networkName}`,
+    direction: 'INGRESS',
+    priority: 1000,
+    allowed: [{ IPProtocol: 'tcp', ports: ['22'] }],
+    sourceRanges: ['0.0.0.0/0'],
+    disabled: false,
+    creationTimestamp: '2026-12-01T09:30:00Z',
+    ...overrides,
+  };
+}
+
+/** The first usable address of a CIDR block: its network address plus one. */
+function gatewayOf(range: string): string {
+  const parts = range.split('/')[0]!.split('.').map(Number);
+  parts[3] = parts[3]! + 1;
+  return parts.join('.');
 }
 
 export function disk(projectId: string, zoneName: string, name: string, overrides: Partial<Disk> = {}): Disk {
@@ -142,6 +182,8 @@ export class Backend {
   imageProjects = ['debian-cloud', 'ubuntu-os-cloud'];
   images: Record<string, Image[]> = {};
   subnetworks: Record<string, Subnetwork[]> = {};
+  networks: Record<string, Network[]> = {};
+  firewalls: Record<string, Firewall[]> = {};
   disks: Record<string, Disk[]> = {};
   instances: Record<string, Instance[]> = {};
   /** What each instance (`project/zone/name`) wrote to its serial port. */
@@ -206,14 +248,148 @@ export class Backend {
     return operation;
   }
 
-  private aggregated<Item extends { zone: string }>(field: string, items: Item[], url: URL) {
+  /** Records a global or regional operation on `target` and answers it. */
+  private scopedOperation(projectId: string, region: string | undefined, verb: string, target: string): Operation {
+    const name = `operation-${verb}-${target}`;
+    const scopeLink = `${LINK}/projects/${projectId}/${region ? `regions/${region}` : 'global'}`;
+    const running = this.runningOperations.some((prefix) => name.startsWith(prefix));
+    const operation: Operation = {
+      kind: 'compute#operation',
+      name,
+      ...(region ? { region: scopeLink } : {}),
+      selfLink: `${scopeLink}/operations/${name}`,
+      status: running ? 'RUNNING' : 'DONE',
+    };
+    this.operations[name] = operation;
+    return operation;
+  }
+
+  private aggregated<Item extends { zone: string } | { region: string }>(field: string, items: Item[], url: URL) {
     const page = this.paged(field, items, url) as { nextPageToken?: string } & Record<string, Item[]>;
     const grouped: Record<string, Record<string, Item[]>> = {};
     for (const item of page[field]!) {
-      const scope = `zones/${item.zone.slice(item.zone.lastIndexOf('/') + 1)}`;
+      const link = 'zone' in item ? `zones/${item.zone}` : `regions/${item.region}`;
+      const scope = `${link.slice(0, link.indexOf('/'))}/${link.slice(link.lastIndexOf('/') + 1)}`;
       ((grouped[scope] ??= {})[field] ??= []).push(item);
     }
     return { items: grouped, nextPageToken: page.nextPageToken };
+  }
+
+  private networkHandlers() {
+    const compute = '/api/compute/v1/projects/:project';
+    const notFound = (what: string) => apiError(404, 'NOT_FOUND', `The resource '${what}' was not found`);
+    const denied = (permission: string, projectId: string) =>
+      apiError(403, 'PERMISSION_DENIED', `permission "${permission}" denied on project "${projectId}"`);
+    const inUse = (message: string) =>
+      HttpResponse.json(
+        { error: { code: 400, status: 'FAILED_PRECONDITION', message, errors: [{ reason: 'resourceInUseByAnotherResource', message }] } },
+        { status: 400 },
+      );
+    const exists = (name: string) => apiError(409, 'ALREADY_EXISTS', `The resource '${name}' already exists`);
+    const findNetwork = (projectId: string, name: string) => this.networks[projectId]?.find((found) => found.name === name);
+    const findFirewall = (params: Record<string, string>) =>
+      this.firewalls[params.project!]?.find((found) => found.name === params.firewall);
+    const findSubnetwork = (params: Record<string, string>) =>
+      this.subnetworks[params.project!]?.find((found) => found.name === params.subnetwork && found.region.endsWith(`/${params.region}`));
+    const addSubnetwork = (projectId: string, region: string, name: string, networkName: string, range: string) => {
+      const created = { ...subnetwork(projectId, region, name, networkName), ipCidrRange: range, gatewayAddress: gatewayOf(range) };
+      (this.subnetworks[projectId] ??= []).push(created);
+      return created;
+    };
+
+    return [
+      this.route('get', `${compute}/regions`, (_, __, url) => this.paged('items', REGIONS.map(({ name }) => ({ name, status: 'UP' })), url)),
+
+      this.route('get', `${compute}/global/networks`, ({ project: projectId }, __, url) => {
+        const networks = this.networks[projectId!];
+        return networks ? this.paged('items', networks, url) : denied('compute.networks.list', projectId!);
+      }),
+      this.route('get', `${compute}/global/networks/:network`, ({ project: projectId, network: name }) => findNetwork(projectId!, name!) ?? notFound(name!)),
+      this.route('post', `${compute}/global/networks`, ({ project: projectId }, body: Network) => {
+        const networks = (this.networks[projectId!] ??= []);
+        if (networks.some((found) => found.name === body.name)) return exists(body.name);
+        const auto = body.autoCreateSubnetworks !== false;
+        networks.push(network(body.name, { description: body.description, autoCreateSubnetworks: auto, creationTimestamp: '2026-12-02T09:00:00Z' }));
+        if (auto) REGIONS.forEach(({ name, autoRange }) => addSubnetwork(projectId!, name, body.name, body.name, autoRange));
+        return this.scopedOperation(projectId!, undefined, 'insert', body.name);
+      }),
+      this.route('delete', `${compute}/global/networks/:network`, ({ project: projectId, network: name }) => {
+        const found = findNetwork(projectId!, name!);
+        if (!found) return notFound(name!);
+        const belongs = (link: string) => link.endsWith(`/global/networks/${found.name}`);
+        const owned = (candidate: Subnetwork) => found.autoCreateSubnetworks !== false && candidate.name === found.name;
+        if ((this.firewalls[projectId!] ?? []).some((rule) => belongs(rule.network))) {
+          return inUse(`The network resource '${found.name}' is already being used by a firewall rule`);
+        }
+        if ((this.subnetworks[projectId!] ?? []).some((candidate) => belongs(candidate.network) && !owned(candidate))) {
+          return inUse(`The network resource '${found.name}' is already being used by a subnetwork`);
+        }
+        this.subnetworks[projectId!] = (this.subnetworks[projectId!] ?? []).filter((candidate) => !belongs(candidate.network));
+        this.networks[projectId!] = this.networks[projectId!]!.filter((other) => other !== found);
+        return this.scopedOperation(projectId!, undefined, 'delete', found.name);
+      }),
+
+      this.route('get', `${compute}/aggregated/subnetworks`, ({ project: projectId }, __, url) =>
+        this.aggregated('subnetworks', this.subnetworks[projectId!] ?? [], url),
+      ),
+      this.route('get', `${compute}/regions/:region/subnetworks/:subnetwork`, (params) => findSubnetwork(params) ?? notFound(params.subnetwork!)),
+      this.route('post', `${compute}/regions/:region/subnetworks`, ({ project: projectId, region }, body: Subnetwork) => {
+        const networkName = body.network.slice(body.network.lastIndexOf('/') + 1);
+        if (!findNetwork(projectId!, networkName)) return notFound(networkName);
+        if ((this.subnetworks[projectId!] ?? []).some((found) => found.name === body.name && found.region.endsWith(`/${region}`))) {
+          return exists(body.name);
+        }
+        addSubnetwork(projectId!, region!, body.name, networkName, body.ipCidrRange!);
+        return this.scopedOperation(projectId!, region, 'insert', body.name);
+      }),
+      this.route('delete', `${compute}/regions/:region/subnetworks/:subnetwork`, (params) => {
+        const found = findSubnetwork(params);
+        if (!found) return notFound(params.subnetwork!);
+        const owner = findNetwork(params.project!, found.network.slice(found.network.lastIndexOf('/') + 1));
+        if (owner && owner.autoCreateSubnetworks !== false && owner.name === found.name) {
+          return apiError(400, 'INVALID_ARGUMENT', `The subnetwork '${found.name}' belongs to auto mode network '${owner.name}' and is deleted with it`);
+        }
+        const link = `/regions/${params.region}/subnetworks/${found.name}`;
+        if ((this.instances[params.project!] ?? []).some((vm) => vm.networkInterfaces?.some((nic) => nic.subnetwork?.endsWith(link)))) {
+          return inUse(`The subnetwork resource '${found.name}' is already being used by an instance`);
+        }
+        this.subnetworks[params.project!] = this.subnetworks[params.project!]!.filter((other) => other !== found);
+        return this.scopedOperation(params.project!, params.region, 'delete', found.name);
+      }),
+
+      this.route('get', `${compute}/global/firewalls`, ({ project: projectId }, __, url) => {
+        const firewalls = this.firewalls[projectId!];
+        return firewalls ? this.paged('items', firewalls, url) : denied('compute.firewalls.list', projectId!);
+      }),
+      this.route('get', `${compute}/global/firewalls/:firewall`, (params) => findFirewall(params) ?? notFound(params.firewall!)),
+      this.route('post', `${compute}/global/firewalls`, ({ project: projectId }, body: Firewall) => {
+        const firewalls = (this.firewalls[projectId!] ??= []);
+        if (firewalls.some((found) => found.name === body.name)) return exists(body.name);
+        const networkName = body.network.slice(body.network.lastIndexOf('/') + 1);
+        if (!findNetwork(projectId!, networkName)) return notFound(networkName);
+        firewalls.push({ ...body, network: `${LINK}/projects/${projectId}/global/networks/${networkName}`, creationTimestamp: '2026-12-02T09:30:00Z' });
+        return this.scopedOperation(projectId!, undefined, 'insert', body.name);
+      }),
+      this.route('put', `${compute}/global/firewalls/:firewall`, (params, body: Firewall) => {
+        const found = findFirewall(params);
+        if (!found) return notFound(params.firewall!);
+        const replaced = { ...body, name: found.name, network: found.network, creationTimestamp: found.creationTimestamp };
+        this.firewalls[params.project!] = this.firewalls[params.project!]!.map((other) => (other === found ? replaced : other));
+        return this.scopedOperation(params.project!, undefined, 'update', found.name);
+      }),
+      this.route('patch', `${compute}/global/firewalls/:firewall`, (params, body: Partial<Firewall>) => {
+        const found = findFirewall(params);
+        if (!found) return notFound(params.firewall!);
+        Object.assign(found, body);
+        return this.scopedOperation(params.project!, undefined, 'patch', found.name);
+      }),
+      this.route('delete', `${compute}/global/firewalls/:firewall`, (params) => {
+        const found = findFirewall(params);
+        if (!found) return notFound(params.firewall!);
+        this.firewalls[params.project!] = this.firewalls[params.project!]!.filter((other) => other !== found);
+        return this.scopedOperation(params.project!, undefined, 'delete', found.name);
+      }),
+    ];
   }
 
   private computeHandlers() {
@@ -487,6 +663,7 @@ export class Backend {
         return {};
       }),
       ...this.computeHandlers(),
+      ...this.networkHandlers(),
     ];
   }
 }

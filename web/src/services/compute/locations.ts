@@ -27,6 +27,11 @@ export interface Subnetwork {
   network: string;
   region: string;
   ipCidrRange?: string;
+  gatewayAddress?: string;
+}
+
+export interface Region {
+  name: string;
 }
 
 type Page<Item> = { items?: Item[]; nextPageToken?: string };
@@ -41,6 +46,16 @@ export function useZones(project: string) {
     queryFn: () =>
       listAll<Zone>((pageToken) =>
         api.get<Page<Zone>>('/compute/v1/projects/{project}/zones', { params: { project }, query: { pageToken } }),
+      ),
+  });
+}
+
+export function useRegions(project: string) {
+  return useQuery({
+    queryKey: ['compute', project, 'regions'],
+    queryFn: () =>
+      listAll<Region>((pageToken) =>
+        api.get<Page<Region>>('/compute/v1/projects/{project}/regions', { params: { project }, query: { pageToken } }),
       ),
   });
 }

@@ -1,8 +1,11 @@
 import Alert from '@mui/material/Alert';
+import Link from '@mui/material/Link';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import { useState } from 'react';
+import { Link as RouterLink } from 'react-router';
 import { useOperation } from '../../api/operations';
+import { projectSearch } from '../../app/project';
 import { FormDialog } from '../../components/FormDialog';
 import { areValidLabels, fromLabels, LabelsEditor, toLabels } from '../../components/LabelsEditor';
 import { BootDiskFields } from './BootDiskFields';
@@ -136,7 +139,10 @@ export function CreateInstanceDialog({ project, onClose }: { project: string; on
       </TextField>
       {noSubnetwork && (
         <Alert severity="warning">
-          The region {region} has no subnetwork in this project, so an instance cannot be created in this zone.
+          The region {region} has no subnetwork in this project, so an instance cannot be created in this zone.{' '}
+          <Link component={RouterLink} to={{ pathname: '/networking/networks', search: projectSearch(project) }}>
+            Create one on the VPC networks page
+          </Link>
         </Alert>
       )}
       <BootDiskFields
