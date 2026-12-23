@@ -47,6 +47,11 @@ metadata, SHALL validate the name before submitting, and SHALL follow the result
 - **WHEN** the platform answers the creation with an error
 - **THEN** the form stays open with the person's input and shows the platform's message
 
+#### Scenario: No subnetwork in the region
+- **WHEN** the region of the selected zone has no subnetwork
+- **THEN** the form says so, links to the VPC networks page of the current project, and does not
+  submit
+
 ### Requirement: Guest configuration at creation
 The creation form SHALL let the person enter SSH keys, a startup script and cloud-init user data,
 and SHALL send them as the metadata keys `ssh-keys`, `startup-script` and `user-data`.
@@ -67,6 +72,10 @@ creation time.
 #### Scenario: Instance that no longer exists
 - **WHEN** the person opens the address of an instance that was deleted
 - **THEN** the page states that the instance was not found
+
+#### Scenario: Network link
+- **WHEN** the person looks at the network of an instance
+- **THEN** the network's name links to its page in the VPC networks area
 
 ### Requirement: Power actions
 The console SHALL let the person start a stopped instance, stop or reset a running one, offering
