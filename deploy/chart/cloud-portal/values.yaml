@@ -39,6 +39,13 @@ caBundle:
     name: ""
     key: ca.crt
 
+# Projects holding the installation's public images, in the order the console shows them. The
+# platform API cannot list them: keep this in line with the image catalogue of the cloud-in-k8s
+# chart (its compute images' `project`).
+imageProjects:
+  - debian-cloud
+  - ubuntu-os-cloud
+
 session:
   # A session ends after this long without a request, and at the latest after maxLifetime.
   idleTimeout: 1h

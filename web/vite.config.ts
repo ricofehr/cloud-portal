@@ -10,6 +10,7 @@ export default defineConfig({
     proxy: {
       '/api': backend,
       '/auth': backend,
+      '/portal': backend,
     },
   },
   test: {

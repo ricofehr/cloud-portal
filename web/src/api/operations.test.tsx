@@ -100,3 +100,67 @@ test('an operation that never finishes is given up on after ten minutes', async 
     vi.unstubAllGlobals();
   }
 });
+
+const COMPUTE = 'https://gateway.example.com/compute/v1/projects/my-project';
+
+test.each([
+  {
+    scope: 'zonal',
+    operation: { zone: `${COMPUTE}/zones/us-central1-a`, selfLink: `${COMPUTE}/zones/us-central1-a/operations/op-z` },
+    path: '/api/compute/v1/projects/my-project/zones/us-central1-a/operations/op-z',
+    name: 'op-z',
+  },
+  {
+    scope: 'regional',
+    operation: { region: `${COMPUTE}/regions/us-central1`, selfLink: `${COMPUTE}/regions/us-central1/operations/op-r` },
+    path: '/api/compute/v1/projects/my-project/regions/us-central1/operations/op-r',
+    name: 'op-r',
+  },
+  {
+    scope: 'zonal (without selfLink)',
+    operation: { zone: `${COMPUTE}/zones/us-central1-b` },
+    path: '/api/compute/v1/projects/my-project/zones/us-central1-b/operations/op-zb',
+    name: 'op-zb',
+  },
+  {
+    scope: 'global',
+    operation: { selfLink: `${COMPUTE}/global/operations/op-g` },
+    path: '/api/compute/v1/projects/my-project/global/operations/op-g',
+    name: 'op-g',
+  },
+])('a $scope Compute operation is followed where it was issued until DONE', async ({ operation, path, name }) => {
+  const backend = startBackend();
+  const running: Operation = { kind: 'compute#operation', name, status: 'RUNNING', ...operation };
+  backend.operations[name] = running;
+  renderInShell(<Harness operation={running} />);
+
+  await userEvent.click(screen.getByRole('button', { name: 'Follow' }));
+  await waitFor(() => expect(backend.sent('GET', path)).toHaveLength(1));
+  backend.operations[name] = { ...running, status: 'DONE' };
+
+  expect(await screen.findByText('Creating project new-project succeeded', {}, { timeout: 3000 })).toBeInTheDocument();
+  expect(backend.sent('GET', '/api/cloudresourcemanager/v1/operations/' + name)).toHaveLength(0);
+});
+
+test('a failed Compute operation shows the messages of its errors', async () => {
+  const backend = startBackend();
+  const operation: Operation = {
+    kind: 'compute#operation',
+    name: 'op-fail',
+    status: 'RUNNING',
+    zone: `${COMPUTE}/zones/us-central1-a`,
+    selfLink: `${COMPUTE}/zones/us-central1-a/operations/op-fail`,
+  };
+  backend.operations['op-fail'] = {
+    ...operation,
+    status: 'DONE',
+    error: { errors: [{ message: 'disk "web-1" could not be provisioned' }] },
+  };
+  renderInShell(<Harness operation={operation} />);
+
+  await userEvent.click(screen.getByRole('button', { name: 'Follow' }));
+
+  expect(
+    await screen.findByText('Creating project new-project failed: disk "web-1" could not be provisioned'),
+  ).toBeInTheDocument();
+});

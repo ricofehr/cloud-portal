@@ -8,3 +8,7 @@ oidc:
     name: cloud-portal-oidc
 federation:
   audience: //iam.googleapis.com/locations/global/workforcePools/people/providers/corp-idp
+imageProjects:
+  - debian-cloud
+  - ubuntu-os-cloud
+  - rocky-linux-cloud

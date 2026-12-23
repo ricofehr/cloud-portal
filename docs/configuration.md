@@ -15,6 +15,7 @@ at fault.
 | `PORTAL_OIDC_CLIENT_SECRET_FILE` | `oidc.existingSecret` | required | File holding the client secret. The secret is never taken as a plain value and never logged. |
 | `PORTAL_FEDERATION_AUDIENCE` | `federation.audience` | required | Workforce pool provider: `//iam.googleapis.com/locations/global/workforcePools/<pool>/providers/<provider>`. |
 | `PORTAL_CA_BUNDLE_FILE` | `caBundle.existingConfigMap` | none | PEM file of certificate authorities trusted **in addition to** the system's when the portal calls the identity provider and the gateway. The portal exits at start when the file cannot be read or holds no certificate. |
+| `PORTAL_IMAGE_PROJECTS` | `imageProjects` | `debian-cloud,ubuntu-os-cloud` | Comma-separated projects holding the installation's public images, in the order the console shows them (the chart takes a list). The platform API cannot list them, so keep this in line with the image catalogue of the cloud-in-k8s chart (the `project` of its compute images); a project listed here but absent there shows an error on the Images page. Each entry must be a valid project id, listed once. |
 | `PORTAL_SESSION_IDLE_TIMEOUT` | `session.idleTimeout` | `1h` | A session ends after this long without a request. Must not exceed the maximum lifetime. |
 | `PORTAL_SESSION_MAX_LIFETIME` | `session.maxLifetime` | `8h` | A session ends at the latest after this long. |
 

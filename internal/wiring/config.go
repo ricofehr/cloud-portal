@@ -9,6 +9,8 @@ import (
 	"net"
 	"net/url"
 	"os"
+	"regexp"
+	"slices"
 	"strings"
 	"time"
 )
@@ -25,8 +27,15 @@ const (
 	envSessionIdle     = "PORTAL_SESSION_IDLE_TIMEOUT"
 	envSessionMax      = "PORTAL_SESSION_MAX_LIFETIME"
 	envCABundle        = "PORTAL_CA_BUNDLE_FILE"
+	envImageProjects   = "PORTAL_IMAGE_PROJECTS"
 
 	audiencePrefix = "//iam.googleapis.com/locations/global/workforcePools/"
+)
+
+var (
+	// defaultImageProjects match the image catalogue cloud-in-k8s's chart ships by default.
+	defaultImageProjects = []string{"debian-cloud", "ubuntu-os-cloud"}
+	projectIDPattern     = regexp.MustCompile(`^[a-z][-a-z0-9]{4,28}[a-z0-9]$`)
 )
 
 // Secret is a value that must never be printed.
@@ -61,6 +70,9 @@ type Config struct {
 	// RootCAs is the system's certificate authorities plus the configured bundle; nil without a
 	// bundle, which means the system's alone.
 	RootCAs *x509.CertPool
+	// ImageProjects are the projects holding the installation's public images, in the order the
+	// console shows them.
+	ImageProjects []string
 }
 
 // LoadConfig reads the configuration from the environment. It reports every problem at once,
@@ -79,6 +91,7 @@ func LoadConfig(getenv func(string) string) (Config, error) {
 		SessionIdle:    loader.duration(envSessionIdle, time.Hour),
 		SessionMax:     loader.duration(envSessionMax, 8*time.Hour),
 		RootCAs:        loader.caBundle(envCABundle),
+		ImageProjects:  loader.projectIDs(envImageProjects, defaultImageProjects),
 	}
 	if config.ExternalURL != nil {
 		loader.checkExternalURL(config.ExternalURL)
@@ -185,6 +198,27 @@ func (l *loader) secretFile(name string) Secret {
 		l.fail(name, "names an empty file")
 	}
 	return Secret(secret)
+}
+
+// projectIDs reads a comma-separated list of project ids, blanks around each entry ignored.
+func (l *loader) projectIDs(name string, fallback []string) []string {
+	value := l.getenv(name)
+	if strings.TrimSpace(value) == "" {
+		return fallback
+	}
+	var ids []string
+	for _, entry := range strings.Split(value, ",") {
+		id := strings.TrimSpace(entry)
+		switch {
+		case !projectIDPattern.MatchString(id):
+			l.fail(name, fmt.Sprintf("holds %q, which is not a project id", id))
+		case slices.Contains(ids, id):
+			l.fail(name, fmt.Sprintf("lists %q twice", id))
+		default:
+			ids = append(ids, id)
+		}
+	}
+	return ids
 }
 
 // caBundle adds the certificates of the named PEM file to a copy of the system's authorities.

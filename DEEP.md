@@ -169,8 +169,10 @@ address to come back to; it carries no token, because it ends up in the browser'
 | `GET` | `/auth/callback` | Completes a sign-in and opens the session | the state cookie |
 | `GET` | `/auth/me` | Who is signed in: `subject`, `name`, `email` | session |
 | `POST` | `/auth/logout` | Ends the session; answers `{"redirectTo": ...}` | console header |
+| `GET` | `/portal/config` | What the console needs to know about the installation: `{"imageProjects": [...]}` | session |
 | any | `/api/cloudresourcemanager/...` | Forwarded to the gateway's Resource Manager API | session; console header on writes |
 | any | `/api/iam/...` | Forwarded to the gateway's IAM API | session; console header on writes |
+| any | `/api/compute/...` | Forwarded to the gateway's Compute API | session; console header on writes |
 | any | `/api/<anything else>` | 404, the gateway is not contacted | — |
 | `GET` | `/assets/*` | Console assets, cached immutably | nothing |
 | `GET` | anything else | The console application, so deep links work | nothing |
@@ -267,9 +269,12 @@ web/src/components      DataTable, ConfirmDialog, FormDialog, LabelsEditor, Erro
 web/src/services        registry.ts and one folder per service area
   resource-manager/     projects: list, create, edit, delete
   iam/                  access policy, service accounts, keys, roles
+  compute/              VM instances, disks, images; zones and types; image picker
 web/src/test            MSW server and a fake backend for the tests
 ```
 
+- **Console configuration.** What the platform API cannot tell, the image projects of the
+  installation, comes from the portal's `GET /portal/config`, read once per session.
 - **Service registry.** `services/registry.ts` is the single list of service areas: title, group,
   icon, routes, and whether each route needs a project. The navigation and the router are built
   from it, which is how the console shows only what cloud-in-k8s implements. A later service
@@ -284,9 +289,11 @@ web/src/test            MSW server and a fake backend for the tests
   written by hand next to the code that uses them.
 - **Server state.** TanStack Query holds every list and detail; mutations invalidate the keys
   they affect. Lists follow `nextPageToken` to the last page.
-- **Operations.** Project creation returns a long-running operation. `useOperation` polls it
-  with backoff, shows progress and outcome in the shell's notification queue, and invalidates
-  the lists named by the caller.
+- **Operations.** Project creation and every Compute change return a long-running operation.
+  `useOperation` polls it where it was issued (Resource Manager, or a Compute zone, region or
+  the global scope, read from the operation's own `zone`, `region` and `selfLink`) with backoff,
+  treats `done` or Compute's `status: DONE` as finished, shows progress and outcome in the
+  shell's notification queue, and invalidates the lists named by the caller.
 - **Access policy writes.** `modifyPolicy` reads the policy, applies a pure change (`grantRoles`,
   `revokeRole`), and writes it with the `etag`. On a conflict it starts again from a fresh read
   once, then reports. Other bindings are never overwritten.
@@ -457,6 +464,9 @@ No global state library, no CSS framework beyond MUI, nothing loaded from a CDN.
 - **No numbered releases.** The image and the chart are published per commit.
 - **One replica.** Sessions live in memory. A shared session store is the way to more replicas.
 - **Actions are not hidden** when the person lacks a permission; the platform's answer is shown.
-- **Services.** Projects and IAM today. Networks and firewall rules, routers and NAT, images and
-  disks, and instances each come as their own change: pages, a registry entry, one allow-list
-  line.
+- **Services.** Projects, IAM, and Compute Engine's VM instances, disks and images today.
+  Networks and subnetworks, firewall rules, Cloud NAT and external addresses come next, then Cloud
+  SQL and Pub/Sub once cloud-in-k8s serves them: pages and a registry entry each, plus an
+  allow-list line for a new service.
+- **Compute is not in the end-to-end suite.** A kind cluster in CI cannot run KubeVirt guests
+  reliably, so the Compute pages are covered by the component tests against the fake backend.

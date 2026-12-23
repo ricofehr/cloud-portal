@@ -131,7 +131,8 @@ func servePortal(t *testing.T, secure bool, gateway *gateway, gatewayRoots *x509
 		GatewayURL:     mustURL(t, p.gateway.server.URL),
 		GatewayTimeout: 2 * time.Second,
 		RootCAs:        gatewayRoots,
-		Services:       []string{"cloudresourcemanager", "iam"},
+		Services:       []string{"cloudresourcemanager", "iam", "compute"},
+		ImageProjects:  []string{"debian-cloud", "ubuntu-os-cloud"},
 		Console: fstest.MapFS{
 			"index.html":    {Data: []byte("<html>console</html>")},
 			"assets/app.js": {Data: []byte("console.log('app')")},

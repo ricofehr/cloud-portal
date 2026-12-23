@@ -32,7 +32,7 @@ const (
 
 // services are the gateway path prefixes the console reaches. A service area added to the
 // console adds its prefix here.
-var services = []string{"cloudresourcemanager", "iam"}
+var services = []string{"cloudresourcemanager", "iam", "compute"}
 
 // Run serves the portal until ctx is cancelled.
 func Run(ctx context.Context, config Config, console fs.FS, logger *slog.Logger) error {
@@ -62,6 +62,7 @@ func Run(ctx context.Context, config Config, console fs.FS, logger *slog.Logger)
 			GatewayTimeout: config.GatewayTimeout,
 			RootCAs:        config.RootCAs,
 			Services:       services,
+			ImageProjects:  config.ImageProjects,
 			Console:        console,
 			Ready:          provider.Ready,
 			Logger:         logger,

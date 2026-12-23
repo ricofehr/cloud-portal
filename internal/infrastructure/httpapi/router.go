@@ -47,6 +47,9 @@ type Options struct {
 	RootCAs *x509.CertPool
 	// Services are the gateway path prefixes the console may reach.
 	Services []string
+	// ImageProjects are the projects holding the installation's public images, served to the
+	// console.
+	ImageProjects []string
 	// Console holds the built console files, with index.html at its root.
 	Console fs.FS
 	// Ready reports whether the portal can serve sign-in.
@@ -82,6 +85,12 @@ func NewHandler(options Options) http.Handler {
 	mux.HandleFunc("GET /auth/me", auth.me)
 	mux.Handle("POST /auth/logout", fromConsole(http.HandlerFunc(auth.logout)))
 	mux.HandleFunc("/auth/", http.NotFound)
+	mux.Handle("GET /portal/config", &consoleConfig{
+		sessions:      options.Sessions,
+		cookies:       cookies,
+		imageProjects: options.ImageProjects,
+	})
+	mux.HandleFunc("/portal/", http.NotFound)
 	mux.Handle("/api/", fromConsole(proxy))
 	mux.Handle("/", newConsole(options.Console))
 

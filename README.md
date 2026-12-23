@@ -4,8 +4,9 @@ The web console of [cloud-in-k8s](https://github.com/ricofehr/cloud-in-k8s), a p
 speaks the Google Cloud API on top of Kubernetes. It follows the layout of the Google Cloud
 console and shows only the services cloud-in-k8s implements.
 
-**Status: first service areas.** Projects and IAM are implemented, and an end-to-end suite signs
-in and works through them against a real cloud-in-k8s; see [Limits](#limits).
+**Status: first service areas.** Projects, IAM and the first Compute Engine pages (VM instances,
+disks, images) are implemented. An end-to-end suite signs in and works through projects and IAM
+against a real cloud-in-k8s; see [Limits](#limits).
 
 ## What it does
 
@@ -15,9 +16,12 @@ in and works through them against a real cloud-in-k8s; see [Limits](#limits).
 | IAM | See who has which role on a project, by principal or by role; grant and revoke roles |
 | Service Accounts | Create, edit, disable, enable and delete service accounts; create and delete their keys |
 | Roles | Browse and search the predefined roles and their permissions |
+| VM instances | List across zones; create from an image, an image family or an existing disk, with SSH keys, a startup script or cloud-init data; start, stop, reset and delete; attach and detach disks; edit labels, network tags and metadata; read the serial port output |
+| Disks | List across zones; create blank or from an image; grow; edit labels; delete an unused disk |
+| Images | Browse the installation's public image catalogue |
 
-Next, one change each: VPC networks and firewall rules, routers and NAT, images and disks,
-instances.
+Next: VPC networks and subnetworks, firewall rules, Cloud NAT and external IP addresses. Cloud
+SQL and Pub/Sub come once cloud-in-k8s serves them.
 
 ## How it works
 
@@ -119,7 +123,7 @@ PORTAL_EXTERNAL_URL=http://localhost:5173 ... bin/portal    # other settings: do
 npm --prefix web run dev                                    # http://localhost:5173
 ```
 
-The development server forwards `/api` and `/auth` to the portal on port 8080. The portal's
+The development server forwards `/api`, `/auth` and `/portal` to the portal on port 8080. The portal's
 public address must be the development server's (`http://localhost:5173`), and
 `http://localhost:5173/auth/callback` must be a redirect address of the client at the provider:
 otherwise the portal refuses the console's writes as coming from another origin, and sign-in
