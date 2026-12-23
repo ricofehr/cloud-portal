@@ -118,14 +118,18 @@ func newTLSGateway(t *testing.T) *httptest.Server {
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]any{"access_token": platformToken, "expires_in": 3600})
 	})
-	mux.HandleFunc("GET /iam/v1/roles", func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get("Authorization") != "Bearer "+platformToken {
-			w.WriteHeader(http.StatusUnauthorized)
-			return
+	answer := func(body string) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			if r.Header.Get("Authorization") != "Bearer "+platformToken {
+				w.WriteHeader(http.StatusUnauthorized)
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(body))
 		}
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"roles":[]}`))
-	})
+	}
+	mux.HandleFunc("GET /iam/v1/roles", answer(`{"roles":[]}`))
+	mux.HandleFunc("GET /compute/v1/projects/demo/zones", answer(`{"items":[]}`))
 	gateway := httptest.NewTLSServer(mux)
 	t.Cleanup(gateway.Close)
 	return gateway
@@ -263,6 +267,12 @@ func TestProviderAndGatewayOfAPrivateAuthorityAreTrustedThroughTheBundle(t *test
 	}
 	if roles := status(browser, portal.base+"/api/iam/v1/roles"); roles != http.StatusOK {
 		t.Errorf("the API call through the gateway answered %d: %s", roles, portal.logs)
+	}
+	if zones := status(browser, portal.base+"/api/compute/v1/projects/demo/zones"); zones != http.StatusOK {
+		t.Errorf("the Compute call through the gateway answered %d: %s", zones, portal.logs)
+	}
+	if config := status(browser, portal.base+"/portal/config"); config != http.StatusOK {
+		t.Errorf("the console configuration answered %d", config)
 	}
 }
 

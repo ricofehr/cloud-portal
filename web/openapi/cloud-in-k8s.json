@@ -19,11 +19,22 @@
           }
         },
         "type": "object"
+      },
+      "OAuthError": {
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "error_description": {
+            "type": "string"
+          }
+        },
+        "type": "object"
       }
     },
     "securitySchemes": {
       "bearer": {
-        "description": "Access token of a service account, obtained from /token with the JWT-bearer grant.",
+        "description": "Access token of a service account, obtained from /token with the JWT-bearer grant, or of a federated person, obtained from /sts/v1/token with the token-exchange grant.",
         "scheme": "bearer",
         "type": "http"
       }
@@ -496,6 +507,51 @@
         ],
         "x-required-permissions": [
           "compute.projects.get"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/aggregated/addresses": {
+      "get": {
+        "description": "Requires: compute.addresses.list.",
+        "operationId": "compute.get.projects.project.aggregated.addresses",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "List the addresses of a project per region",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.addresses.list"
         ]
       }
     },
@@ -1596,6 +1652,309 @@
         ],
         "x-required-permissions": [
           "compute.regions.get"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/regions/{region}/addresses": {
+      "get": {
+        "description": "Requires: compute.addresses.list.",
+        "operationId": "compute.get.projects.project.regions.region.addresses",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "region",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "List the addresses of a region",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.addresses.list"
+        ]
+      },
+      "post": {
+        "description": "Requires: compute.addresses.create.",
+        "operationId": "compute.post.projects.project.regions.region.addresses",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "region",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Reserve a static external address; returns an operation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.addresses.create"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/regions/{region}/addresses/{address}": {
+      "delete": {
+        "description": "Requires: compute.addresses.delete.",
+        "operationId": "compute.delete.projects.project.regions.region.addresses.address",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "region",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "address",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Release a static address no instance uses; returns an operation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.addresses.delete"
+        ]
+      },
+      "get": {
+        "description": "Requires: compute.addresses.get.",
+        "operationId": "compute.get.projects.project.regions.region.addresses.address",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "region",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "address",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Get an address, with the instance using it",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.addresses.get"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/regions/{region}/addresses/{address}/setLabels": {
+      "post": {
+        "description": "Requires: compute.addresses.setLabels.",
+        "operationId": "compute.post.projects.project.regions.region.addresses.address.setLabels",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "region",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "address",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Replace the labels of an address; returns an operation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.addresses.setLabels"
         ]
       }
     },
@@ -3202,6 +3561,73 @@
         ]
       }
     },
+    "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/addAccessConfig": {
+      "post": {
+        "description": "Requires: `compute.instances.addAccessConfig`, `compute.subnetworks.useExternalIp` and `compute.addresses.use` for a static address.",
+        "operationId": "compute.post.projects.project.zones.zone.instances.instance.addAccessConfig",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "zone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "instance",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Give an instance an external address, ephemeral or static; returns an operation",
+        "tags": [
+          "compute"
+        ]
+      }
+    },
     "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/attachDisk": {
       "post": {
         "description": "Requires: compute.instances.attachDisk, compute.disks.use.",
@@ -3270,6 +3696,76 @@
         "x-required-permissions": [
           "compute.instances.attachDisk",
           "compute.disks.use"
+        ]
+      }
+    },
+    "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/deleteAccessConfig": {
+      "post": {
+        "description": "Requires: compute.instances.deleteAccessConfig.",
+        "operationId": "compute.post.projects.project.zones.zone.instances.instance.deleteAccessConfig",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "zone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "instance",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Take the external address of an instance away; returns an operation",
+        "tags": [
+          "compute"
+        ],
+        "x-required-permissions": [
+          "compute.instances.deleteAccessConfig"
         ]
       }
     },
@@ -4063,6 +4559,598 @@
         ]
       }
     },
+    "/iam/v1/locations/global/workforcePools": {
+      "get": {
+        "description": "Requires: iam.workforcePools.list.",
+        "operationId": "iam.get.locations.global.workforcePools",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "List the workforce pools of the organization",
+        "tags": [
+          "iam"
+        ],
+        "x-required-permissions": [
+          "iam.workforcePools.list"
+        ]
+      },
+      "post": {
+        "description": "Requires: iam.workforcePools.create.",
+        "operationId": "iam.post.locations.global.workforcePools",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Create a workforce pool in the organization of the installation; returns a done operation",
+        "tags": [
+          "iam"
+        ],
+        "x-required-permissions": [
+          "iam.workforcePools.create"
+        ]
+      }
+    },
+    "/iam/v1/locations/global/workforcePools/{pool}": {
+      "delete": {
+        "description": "Requires: iam.workforcePools.delete.",
+        "operationId": "iam.delete.locations.global.workforcePools.pool",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pool",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Delete a workforce pool and its providers at once; returns a done operation",
+        "tags": [
+          "iam"
+        ],
+        "x-required-permissions": [
+          "iam.workforcePools.delete"
+        ]
+      },
+      "get": {
+        "description": "Requires: iam.workforcePools.get.",
+        "operationId": "iam.get.locations.global.workforcePools.pool",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pool",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Get a workforce pool",
+        "tags": [
+          "iam"
+        ],
+        "x-required-permissions": [
+          "iam.workforcePools.get"
+        ]
+      },
+      "patch": {
+        "description": "Requires: iam.workforcePools.update.",
+        "operationId": "iam.patch.locations.global.workforcePools.pool",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pool",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Change the fields of a workforce pool named by updateMask; returns a done operation",
+        "tags": [
+          "iam"
+        ],
+        "x-required-permissions": [
+          "iam.workforcePools.update"
+        ]
+      }
+    },
+    "/iam/v1/locations/global/workforcePools/{pool}/operations/{operation}": {
+      "get": {
+        "description": "Requires: iam.workforcePools.get.",
+        "operationId": "iam.get.locations.global.workforcePools.pool.operations.operation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pool",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "operation",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Get the operation of a change of a workforce pool, done as long as the pool exists",
+        "tags": [
+          "iam"
+        ],
+        "x-required-permissions": [
+          "iam.workforcePools.get"
+        ]
+      }
+    },
+    "/iam/v1/locations/global/workforcePools/{pool}/providers": {
+      "get": {
+        "description": "Requires: iam.workforcePoolProviders.list.",
+        "operationId": "iam.get.locations.global.workforcePools.pool.providers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pool",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "List the providers of a workforce pool",
+        "tags": [
+          "iam"
+        ],
+        "x-required-permissions": [
+          "iam.workforcePoolProviders.list"
+        ]
+      },
+      "post": {
+        "description": "Requires: iam.workforcePoolProviders.create.",
+        "operationId": "iam.post.locations.global.workforcePools.pool.providers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pool",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Add an OpenID Connect provider to a workforce pool; returns a done operation",
+        "tags": [
+          "iam"
+        ],
+        "x-required-permissions": [
+          "iam.workforcePoolProviders.create"
+        ]
+      }
+    },
+    "/iam/v1/locations/global/workforcePools/{pool}/providers/{provider}": {
+      "delete": {
+        "description": "Requires: iam.workforcePoolProviders.delete.",
+        "operationId": "iam.delete.locations.global.workforcePools.pool.providers.provider",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pool",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "provider",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Delete a provider of a workforce pool; returns a done operation",
+        "tags": [
+          "iam"
+        ],
+        "x-required-permissions": [
+          "iam.workforcePoolProviders.delete"
+        ]
+      },
+      "get": {
+        "description": "Requires: iam.workforcePoolProviders.get.",
+        "operationId": "iam.get.locations.global.workforcePools.pool.providers.provider",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pool",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "provider",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Get a provider of a workforce pool",
+        "tags": [
+          "iam"
+        ],
+        "x-required-permissions": [
+          "iam.workforcePoolProviders.get"
+        ]
+      },
+      "patch": {
+        "description": "Requires: iam.workforcePoolProviders.update.",
+        "operationId": "iam.patch.locations.global.workforcePools.pool.providers.provider",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pool",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "provider",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Change the fields of a provider named by updateMask; returns a done operation",
+        "tags": [
+          "iam"
+        ],
+        "x-required-permissions": [
+          "iam.workforcePoolProviders.update"
+        ]
+      }
+    },
+    "/iam/v1/locations/global/workforcePools/{pool}/providers/{provider}/operations/{operation}": {
+      "get": {
+        "description": "Requires: iam.workforcePoolProviders.get.",
+        "operationId": "iam.get.locations.global.workforcePools.pool.providers.provider.operations.operation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pool",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "provider",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "operation",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error, in the Google error format"
+          }
+        },
+        "summary": "Get the operation of a change of a provider, done as long as the provider exists",
+        "tags": [
+          "iam"
+        ],
+        "x-required-permissions": [
+          "iam.workforcePoolProviders.get"
+        ]
+      }
+    },
     "/iam/v1/projects/{project}/serviceAccounts": {
       "get": {
         "description": "Requires: iam.serviceAccounts.list.",
@@ -4814,6 +5902,100 @@
           "iam"
         ]
       }
+    },
+    "/sts/v1/introspect": {
+      "post": {
+        "description": "Requires: nothing.",
+        "operationId": "sts.post.introspect",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthError"
+                }
+              }
+            },
+            "description": "Error, in the OAuth 2.0 format"
+          }
+        },
+        "security": [],
+        "summary": "Say whether a federated access token is active, and to whom it was issued",
+        "tags": [
+          "sts"
+        ]
+      }
+    },
+    "/sts/v1/token": {
+      "post": {
+        "description": "Requires: an ID token signed by an enabled provider of an enabled workforce pool.",
+        "operationId": "sts.post.token",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthError"
+                }
+              }
+            },
+            "description": "Error, in the OAuth 2.0 format"
+          }
+        },
+        "security": [],
+        "summary": "Exchange an ID token of a workforce pool provider for an access token valid for the session duration of the pool",
+        "tags": [
+          "sts"
+        ]
+      }
     }
   },
   "security": [
@@ -4830,6 +6012,9 @@
     },
     {
       "name": "iam"
+    },
+    {
+      "name": "sts"
     }
   ]
 }

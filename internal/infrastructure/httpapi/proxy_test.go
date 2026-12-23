@@ -34,6 +34,22 @@ func TestProxyForwardsAsTheSignedInPerson(t *testing.T) {
 	}
 }
 
+func TestProxyForwardsCompute(t *testing.T) {
+	p := newPortal(t)
+	p.signIn("/")
+
+	if got := p.get("/api/compute/v1/projects/demo/aggregated/instances").StatusCode; got != http.StatusOK {
+		t.Fatalf("answer = %d", got)
+	}
+	calls := p.gateway.received()
+	if len(calls) != 1 || calls[0].URL.Path != "/compute/v1/projects/demo/aggregated/instances" {
+		t.Fatalf("gateway calls = %v", calls)
+	}
+	if calls[0].Header.Get("Authorization") != "Bearer platform-token-1" {
+		t.Errorf("gateway credential = %q", calls[0].Header.Get("Authorization"))
+	}
+}
+
 func TestProxyForwardsTheBodyOfAWrite(t *testing.T) {
 	p := newPortal(t)
 	p.signIn("/")
@@ -173,7 +189,7 @@ func TestProxyReachesOnlySupportedServices(t *testing.T) {
 
 	for _, path := range []string{
 		"/api/token", "/api/sts/v1/token", "/api/batch", "/api/openapi.json", "/api/swagger",
-		"/api/compute/v1/projects/demo/zones", "/api/", "/api/iamx/v1/roles",
+		"/api/sqladmin/v1/projects/demo/instances", "/api/", "/api/iamx/v1/roles",
 	} {
 		if got := p.do(http.MethodPost, path, console, "").StatusCode; got != http.StatusNotFound {
 			t.Errorf("%s = %d", path, got)

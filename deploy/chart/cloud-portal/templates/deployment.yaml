@@ -61,6 +61,11 @@ spec:
             - name: PORTAL_CA_BUNDLE_FILE
               value: /etc/portal/ca/ca.crt
             {{- end }}
+            - name: PORTAL_IMAGE_PROJECTS
+              {{- if not .Values.imageProjects }}
+              {{- fail "imageProjects must list at least one project" }}
+              {{- end }}
+              value: {{ .Values.imageProjects | join "," | quote }}
             - name: PORTAL_SESSION_IDLE_TIMEOUT
               value: {{ .Values.session.idleTimeout | quote }}
             - name: PORTAL_SESSION_MAX_LIFETIME

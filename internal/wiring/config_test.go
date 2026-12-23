@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -75,17 +76,20 @@ func TestLoadConfigReportsEveryProblemAtOnce(t *testing.T) {
 
 func TestLoadConfigRejectsInconsistentSettings(t *testing.T) {
 	cases := map[string]struct{ name, value, want string }{
-		"relative external URL": {"PORTAL_EXTERNAL_URL", "portal.example.com", "PORTAL_EXTERNAL_URL must be an absolute"},
-		"external URL path":     {"PORTAL_EXTERNAL_URL", "https://example.com/portal", "PORTAL_EXTERNAL_URL must not carry a path"},
-		"external URL user":     {"PORTAL_EXTERNAL_URL", "https://someone@example.com", "PORTAL_EXTERNAL_URL must not carry a path"},
-		"external default port": {"PORTAL_EXTERNAL_URL", "https://example.com:443", "must not state the default port"},
-		"plain HTTP off host":   {"PORTAL_EXTERNAL_URL", "http://portal.example.com", "must use https unless"},
-		"gateway scheme":        {"PORTAL_GATEWAY_URL", "ftp://gateway.example.svc", "PORTAL_GATEWAY_URL must be an absolute"},
-		"issuer":                {"PORTAL_OIDC_ISSUER_URL", "cloud", "PORTAL_OIDC_ISSUER_URL must be an absolute"},
-		"audience":              {"PORTAL_FEDERATION_AUDIENCE", "portal", "PORTAL_FEDERATION_AUDIENCE must start with"},
-		"duration":              {"PORTAL_GATEWAY_TIMEOUT", "soon", "PORTAL_GATEWAY_TIMEOUT must be a positive duration"},
-		"idle above maximum":    {"PORTAL_SESSION_IDLE_TIMEOUT", "24h", "PORTAL_SESSION_IDLE_TIMEOUT must not exceed"},
-		"secret file missing":   {"PORTAL_OIDC_CLIENT_SECRET_FILE", "/nonexistent/secret", "names a file that cannot be read"},
+		"relative external URL":  {"PORTAL_EXTERNAL_URL", "portal.example.com", "PORTAL_EXTERNAL_URL must be an absolute"},
+		"external URL path":      {"PORTAL_EXTERNAL_URL", "https://example.com/portal", "PORTAL_EXTERNAL_URL must not carry a path"},
+		"external URL user":      {"PORTAL_EXTERNAL_URL", "https://someone@example.com", "PORTAL_EXTERNAL_URL must not carry a path"},
+		"external default port":  {"PORTAL_EXTERNAL_URL", "https://example.com:443", "must not state the default port"},
+		"plain HTTP off host":    {"PORTAL_EXTERNAL_URL", "http://portal.example.com", "must use https unless"},
+		"gateway scheme":         {"PORTAL_GATEWAY_URL", "ftp://gateway.example.svc", "PORTAL_GATEWAY_URL must be an absolute"},
+		"issuer":                 {"PORTAL_OIDC_ISSUER_URL", "cloud", "PORTAL_OIDC_ISSUER_URL must be an absolute"},
+		"audience":               {"PORTAL_FEDERATION_AUDIENCE", "portal", "PORTAL_FEDERATION_AUDIENCE must start with"},
+		"duration":               {"PORTAL_GATEWAY_TIMEOUT", "soon", "PORTAL_GATEWAY_TIMEOUT must be a positive duration"},
+		"idle above maximum":     {"PORTAL_SESSION_IDLE_TIMEOUT", "24h", "PORTAL_SESSION_IDLE_TIMEOUT must not exceed"},
+		"secret file missing":    {"PORTAL_OIDC_CLIENT_SECRET_FILE", "/nonexistent/secret", "names a file that cannot be read"},
+		"image project":          {"PORTAL_IMAGE_PROJECTS", "debian-cloud,Ubuntu", `PORTAL_IMAGE_PROJECTS holds "Ubuntu"`},
+		"empty image project":    {"PORTAL_IMAGE_PROJECTS", "debian-cloud,,ubuntu-os-cloud", `PORTAL_IMAGE_PROJECTS holds ""`},
+		"repeated image project": {"PORTAL_IMAGE_PROJECTS", "debian-cloud, debian-cloud", `PORTAL_IMAGE_PROJECTS lists "debian-cloud" twice`},
 	}
 	for label, c := range cases {
 		env := validEnv(t)
@@ -94,6 +98,30 @@ func TestLoadConfigRejectsInconsistentSettings(t *testing.T) {
 		_, err := load(env)
 		if err == nil || !strings.Contains(err.Error(), c.want) {
 			t.Errorf("%s: %v", label, err)
+		}
+	}
+}
+
+func TestLoadConfigReadsImageProjects(t *testing.T) {
+	cases := map[string]struct {
+		value string
+		want  []string
+	}{
+		"default":         {"", []string{"debian-cloud", "ubuntu-os-cloud"}},
+		"order kept":      {"ubuntu-os-cloud,debian-cloud", []string{"ubuntu-os-cloud", "debian-cloud"}},
+		"blanks trimmed":  {" rocky-linux-cloud , debian-cloud ", []string{"rocky-linux-cloud", "debian-cloud"}},
+		"single projects": {"my-images", []string{"my-images"}},
+	}
+	for label, c := range cases {
+		env := validEnv(t)
+		env["PORTAL_IMAGE_PROJECTS"] = c.value
+
+		config, err := load(env)
+		if err != nil {
+			t.Fatalf("%s: %v", label, err)
+		}
+		if !slices.Equal(config.ImageProjects, c.want) {
+			t.Errorf("%s: got %v, want %v", label, config.ImageProjects, c.want)
 		}
 	}
 }

@@ -156,6 +156,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/compute/v1/projects/{project}/aggregated/addresses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the addresses of a project per region
+         * @description Requires: compute.addresses.list.
+         */
+        get: operations["compute.get.projects.project.aggregated.addresses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/compute/v1/projects/{project}/aggregated/diskTypes": {
         parameters: {
             query?: never;
@@ -494,6 +514,74 @@ export interface paths {
         get: operations["compute.get.projects.project.regions.region"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/compute/v1/projects/{project}/regions/{region}/addresses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the addresses of a region
+         * @description Requires: compute.addresses.list.
+         */
+        get: operations["compute.get.projects.project.regions.region.addresses"];
+        put?: never;
+        /**
+         * Reserve a static external address; returns an operation
+         * @description Requires: compute.addresses.create.
+         */
+        post: operations["compute.post.projects.project.regions.region.addresses"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/compute/v1/projects/{project}/regions/{region}/addresses/{address}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get an address, with the instance using it
+         * @description Requires: compute.addresses.get.
+         */
+        get: operations["compute.get.projects.project.regions.region.addresses.address"];
+        put?: never;
+        post?: never;
+        /**
+         * Release a static address no instance uses; returns an operation
+         * @description Requires: compute.addresses.delete.
+         */
+        delete: operations["compute.delete.projects.project.regions.region.addresses.address"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/compute/v1/projects/{project}/regions/{region}/addresses/{address}/setLabels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Replace the labels of an address; returns an operation
+         * @description Requires: compute.addresses.setLabels.
+         */
+        post: operations["compute.post.projects.project.regions.region.addresses.address.setLabels"];
         delete?: never;
         options?: never;
         head?: never;
@@ -880,6 +968,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/addAccessConfig": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Give an instance an external address, ephemeral or static; returns an operation
+         * @description Requires: `compute.instances.addAccessConfig`, `compute.subnetworks.useExternalIp` and `compute.addresses.use` for a static address.
+         */
+        post: operations["compute.post.projects.project.zones.zone.instances.instance.addAccessConfig"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/attachDisk": {
         parameters: {
             query?: never;
@@ -894,6 +1002,26 @@ export interface paths {
          * @description Requires: compute.instances.attachDisk, compute.disks.use.
          */
         post: operations["compute.post.projects.project.zones.zone.instances.instance.attachDisk"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/deleteAccessConfig": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take the external address of an instance away; returns an operation
+         * @description Requires: compute.instances.deleteAccessConfig.
+         */
+        post: operations["compute.post.projects.project.zones.zone.instances.instance.deleteAccessConfig"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1140,6 +1268,150 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/iam/v1/locations/global/workforcePools": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the workforce pools of the organization
+         * @description Requires: iam.workforcePools.list.
+         */
+        get: operations["iam.get.locations.global.workforcePools"];
+        put?: never;
+        /**
+         * Create a workforce pool in the organization of the installation; returns a done operation
+         * @description Requires: iam.workforcePools.create.
+         */
+        post: operations["iam.post.locations.global.workforcePools"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/iam/v1/locations/global/workforcePools/{pool}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a workforce pool
+         * @description Requires: iam.workforcePools.get.
+         */
+        get: operations["iam.get.locations.global.workforcePools.pool"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a workforce pool and its providers at once; returns a done operation
+         * @description Requires: iam.workforcePools.delete.
+         */
+        delete: operations["iam.delete.locations.global.workforcePools.pool"];
+        options?: never;
+        head?: never;
+        /**
+         * Change the fields of a workforce pool named by updateMask; returns a done operation
+         * @description Requires: iam.workforcePools.update.
+         */
+        patch: operations["iam.patch.locations.global.workforcePools.pool"];
+        trace?: never;
+    };
+    "/iam/v1/locations/global/workforcePools/{pool}/operations/{operation}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the operation of a change of a workforce pool, done as long as the pool exists
+         * @description Requires: iam.workforcePools.get.
+         */
+        get: operations["iam.get.locations.global.workforcePools.pool.operations.operation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/iam/v1/locations/global/workforcePools/{pool}/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the providers of a workforce pool
+         * @description Requires: iam.workforcePoolProviders.list.
+         */
+        get: operations["iam.get.locations.global.workforcePools.pool.providers"];
+        put?: never;
+        /**
+         * Add an OpenID Connect provider to a workforce pool; returns a done operation
+         * @description Requires: iam.workforcePoolProviders.create.
+         */
+        post: operations["iam.post.locations.global.workforcePools.pool.providers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/iam/v1/locations/global/workforcePools/{pool}/providers/{provider}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a provider of a workforce pool
+         * @description Requires: iam.workforcePoolProviders.get.
+         */
+        get: operations["iam.get.locations.global.workforcePools.pool.providers.provider"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a provider of a workforce pool; returns a done operation
+         * @description Requires: iam.workforcePoolProviders.delete.
+         */
+        delete: operations["iam.delete.locations.global.workforcePools.pool.providers.provider"];
+        options?: never;
+        head?: never;
+        /**
+         * Change the fields of a provider named by updateMask; returns a done operation
+         * @description Requires: iam.workforcePoolProviders.update.
+         */
+        patch: operations["iam.patch.locations.global.workforcePools.pool.providers.provider"];
+        trace?: never;
+    };
+    "/iam/v1/locations/global/workforcePools/{pool}/providers/{provider}/operations/{operation}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the operation of a change of a provider, done as long as the provider exists
+         * @description Requires: iam.workforcePoolProviders.get.
+         */
+        get: operations["iam.get.locations.global.workforcePools.pool.providers.provider.operations.operation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/iam/v1/projects/{project}/serviceAccounts": {
         parameters: {
             query?: never;
@@ -1324,6 +1596,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sts/v1/introspect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Say whether a federated access token is active, and to whom it was issued
+         * @description Requires: nothing.
+         */
+        post: operations["sts.post.introspect"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sts/v1/token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Exchange an ID token of a workforce pool provider for an access token valid for the session duration of the pool
+         * @description Requires: an ID token signed by an enabled provider of an enabled workforce pool.
+         */
+        post: operations["sts.post.token"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1334,6 +1646,10 @@ export interface components {
                 message?: string;
                 status?: string;
             };
+        };
+        OAuthError: {
+            error?: string;
+            error_description?: string;
         };
     };
     responses: never;
@@ -1640,6 +1956,37 @@ export interface operations {
         };
     };
     "compute.get.projects.project": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Error, in the Google error format */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "compute.get.projects.project.aggregated.addresses": {
         parameters: {
             query?: never;
             header?: never;
@@ -2362,6 +2709,177 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Error, in the Google error format */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "compute.get.projects.project.regions.region.addresses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project: string;
+                region: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Error, in the Google error format */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "compute.post.projects.project.regions.region.addresses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project: string;
+                region: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Error, in the Google error format */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "compute.get.projects.project.regions.region.addresses.address": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project: string;
+                region: string;
+                address: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Error, in the Google error format */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "compute.delete.projects.project.regions.region.addresses.address": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project: string;
+                region: string;
+                address: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Error, in the Google error format */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "compute.post.projects.project.regions.region.addresses.address.setLabels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project: string;
+                region: string;
+                address: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
         responses: {
             /** @description Success */
             200: {
@@ -3298,7 +3816,81 @@ export interface operations {
             };
         };
     };
+    "compute.post.projects.project.zones.zone.instances.instance.addAccessConfig": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project: string;
+                zone: string;
+                instance: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Error, in the Google error format */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     "compute.post.projects.project.zones.zone.instances.instance.attachDisk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project: string;
+                zone: string;
+                instance: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Error, in the Google error format */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "compute.post.projects.project.zones.zone.instances.instance.deleteAccessConfig": {
         parameters: {
             query?: never;
             header?: never;
@@ -3741,6 +4333,396 @@ export interface operations {
                 "application/json": Record<string, never>;
             };
         };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Error, in the Google error format */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "iam.get.locations.global.workforcePools": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Error, in the Google error format */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "iam.post.locations.global.workforcePools": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Error, in the Google error format */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "iam.get.locations.global.workforcePools.pool": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pool: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Error, in the Google error format */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "iam.delete.locations.global.workforcePools.pool": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pool: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Error, in the Google error format */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "iam.patch.locations.global.workforcePools.pool": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pool: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Error, in the Google error format */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "iam.get.locations.global.workforcePools.pool.operations.operation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pool: string;
+                operation: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Error, in the Google error format */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "iam.get.locations.global.workforcePools.pool.providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pool: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Error, in the Google error format */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "iam.post.locations.global.workforcePools.pool.providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pool: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Error, in the Google error format */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "iam.get.locations.global.workforcePools.pool.providers.provider": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pool: string;
+                provider: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Error, in the Google error format */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "iam.delete.locations.global.workforcePools.pool.providers.provider": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pool: string;
+                provider: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Error, in the Google error format */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "iam.patch.locations.global.workforcePools.pool.providers.provider": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pool: string;
+                provider: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Error, in the Google error format */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "iam.get.locations.global.workforcePools.pool.providers.provider.operations.operation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pool: string;
+                provider: string;
+                operation: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -4226,6 +5208,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "sts.post.introspect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+                "application/x-www-form-urlencoded": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Error, in the OAuth 2.0 format */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OAuthError"];
+                };
+            };
+        };
+    };
+    "sts.post.token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+                "application/x-www-form-urlencoded": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Error, in the OAuth 2.0 format */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OAuthError"];
                 };
             };
         };
