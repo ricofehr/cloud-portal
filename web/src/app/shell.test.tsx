@@ -17,6 +17,7 @@ test('the navigation menu shows the registered service areas and nothing else', 
   const navigation = await screen.findByRole('navigation', { name: 'Services' });
   expect(within(navigation).getByText('IAM & Admin')).toBeInTheDocument();
   expect(within(navigation).getByText('Compute Engine')).toBeInTheDocument();
+  expect(within(navigation).getByText('VPC network')).toBeInTheDocument();
   expect(within(navigation).getAllByRole('link').map((link) => link.textContent)).toEqual([
     'IAM',
     'Service Accounts',
@@ -25,6 +26,8 @@ test('the navigation menu shows the registered service areas and nothing else', 
     'VM instances',
     'Disks',
     'Images',
+    'VPC networks',
+    'Firewall',
   ]);
 });
 

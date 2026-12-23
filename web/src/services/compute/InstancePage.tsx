@@ -166,7 +166,18 @@ function InstanceDetails({ project, instance, backTo }: InstanceDetailsProps) {
             <Detail label="Zone">{zone}</Detail>
             <Detail label="Machine type">{nameOf(instance.machineType)}</Detail>
             <Detail label="Internal IP">{internalIP(instance)}</Detail>
-            <Detail label="Network">{nameOf(nic?.network)}</Detail>
+            <Detail label="Network">
+              {nic?.network ? (
+                <Link
+                  component={RouterLink}
+                  to={{ pathname: `/networking/networks/${nameOf(nic.network)}`, search: projectSearch(project) }}
+                >
+                  {nameOf(nic.network)}
+                </Link>
+              ) : (
+                'None'
+              )}
+            </Detail>
             <Detail label="Subnetwork">{nameOf(nic?.subnetwork)}</Detail>
             <Detail label="Network tags" action={edit('tags')}>
               {chips(instance.tags?.items ?? [])}

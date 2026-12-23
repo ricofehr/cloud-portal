@@ -143,6 +143,10 @@ test('a zone whose region has no subnetwork is explained and the form does not s
   await choose(/^Image$/, 'debian-12 (family)');
 
   expect(await screen.findByText(/The region europe-west1 has no subnetwork/)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Create one on the VPC networks page' })).toHaveAttribute(
+    'href',
+    '/networking/networks?project=my-project',
+  );
   expect(screen.getByRole('button', { name: 'Create' })).toBeDisabled();
   expect(backend.sent('POST', '/api/compute/v1/projects/my-project/zones/europe-west1-b/instances')).toHaveLength(0);
 });

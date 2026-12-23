@@ -4,8 +4,8 @@ The web console of [cloud-in-k8s](https://github.com/ricofehr/cloud-in-k8s), a p
 speaks the Google Cloud API on top of Kubernetes. It follows the layout of the Google Cloud
 console and shows only the services cloud-in-k8s implements.
 
-**Status: first service areas.** Projects, IAM and the first Compute Engine pages (VM instances,
-disks, images) are implemented. An end-to-end suite signs in and works through projects and IAM
+**Status: first service areas.** Projects, IAM, the first Compute Engine pages (VM instances,
+disks, images) and VPC networks with their firewall rules are implemented. An end-to-end suite signs in and works through projects and IAM
 against a real cloud-in-k8s; see [Limits](#limits).
 
 ## What it does
@@ -19,9 +19,11 @@ against a real cloud-in-k8s; see [Limits](#limits).
 | VM instances | List across zones; create from an image, an image family or an existing disk, with SSH keys, a startup script or cloud-init data; start, stop, reset and delete; attach and detach disks; edit labels, network tags and metadata; read the serial port output |
 | Disks | List across zones; create blank or from an image; grow; edit labels; delete an unused disk |
 | Images | Browse the installation's public image catalogue |
+| VPC networks | List, create (auto or custom subnet mode) and delete networks; add and delete subnetworks; see the firewall rules of a network |
+| Firewall | List, create, edit, enable, disable and delete firewall rules |
 
-Next: VPC networks and subnetworks, firewall rules, Cloud NAT and external IP addresses. Cloud
-SQL and Pub/Sub come once cloud-in-k8s serves them.
+Next: Cloud NAT and external IP addresses. Cloud SQL and Pub/Sub come once cloud-in-k8s serves
+them.
 
 ## How it works
 

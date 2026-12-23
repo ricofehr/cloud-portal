@@ -2,9 +2,11 @@ import AccountTreeIcon from '@mui/icons-material/AccountTreeOutlined';
 import AlbumIcon from '@mui/icons-material/AlbumOutlined';
 import BadgeIcon from '@mui/icons-material/BadgeOutlined';
 import DnsIcon from '@mui/icons-material/DnsOutlined';
+import HubIcon from '@mui/icons-material/HubOutlined';
 import LayersIcon from '@mui/icons-material/LayersOutlined';
 import ManageAccountsIcon from '@mui/icons-material/ManageAccountsOutlined';
 import PersonAddIcon from '@mui/icons-material/PersonAddAlt1Outlined';
+import SecurityIcon from '@mui/icons-material/SecurityOutlined';
 import type { SvgIconComponent } from '@mui/icons-material';
 import type { ComponentType } from 'react';
 import { DisksPage } from './compute/DisksPage';
@@ -16,6 +18,9 @@ import { RoleDetailPage } from './iam/RoleDetailPage';
 import { RolesPage } from './iam/RolesPage';
 import { ServiceAccountPage } from './iam/ServiceAccountPage';
 import { ServiceAccountsPage } from './iam/ServiceAccountsPage';
+import { FirewallsPage } from './network/FirewallsPage';
+import { NetworkPage } from './network/NetworkPage';
+import { NetworksPage } from './network/NetworksPage';
 import { ManageResourcesPage } from './resource-manager/ManageResourcesPage';
 
 export type AreaRoute =
@@ -33,6 +38,7 @@ export interface ServiceArea {
 
 const IAM_AND_ADMIN = 'IAM & Admin';
 const COMPUTE_ENGINE = 'Compute Engine';
+const VPC_NETWORK = 'VPC network';
 
 export const serviceAreas: ServiceArea[] = [
   {
@@ -92,5 +98,22 @@ export const serviceAreas: ServiceArea[] = [
     Icon: LayersIcon,
     path: '/compute/images',
     routes: [{ path: '/compute/images', projectScoped: false, Page: ImagesPage }],
+  },
+  {
+    title: 'VPC networks',
+    group: VPC_NETWORK,
+    Icon: HubIcon,
+    path: '/networking/networks',
+    routes: [
+      { path: '/networking/networks', projectScoped: true, Page: NetworksPage },
+      { path: '/networking/networks/:name', projectScoped: true, Page: NetworkPage },
+    ],
+  },
+  {
+    title: 'Firewall',
+    group: VPC_NETWORK,
+    Icon: SecurityIcon,
+    path: '/networking/firewalls',
+    routes: [{ path: '/networking/firewalls', projectScoped: true, Page: FirewallsPage }],
   },
 ];

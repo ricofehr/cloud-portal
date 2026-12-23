@@ -270,6 +270,7 @@ web/src/services        registry.ts and one folder per service area
   resource-manager/     projects: list, create, edit, delete
   iam/                  access policy, service accounts, keys, roles
   compute/              VM instances, disks, images; zones and types; image picker
+  network/              VPC networks, subnetworks, firewall rules; range checks
 web/src/test            MSW server and a fake backend for the tests
 ```
 
@@ -464,9 +465,9 @@ No global state library, no CSS framework beyond MUI, nothing loaded from a CDN.
 - **No numbered releases.** The image and the chart are published per commit.
 - **One replica.** Sessions live in memory. A shared session store is the way to more replicas.
 - **Actions are not hidden** when the person lacks a permission; the platform's answer is shown.
-- **Services.** Projects, IAM, and Compute Engine's VM instances, disks and images today.
-  Networks and subnetworks, firewall rules, Cloud NAT and external addresses come next, then Cloud
+- **Services.** Projects, IAM, Compute Engine's VM instances, disks and images, and VPC networks,
+  subnetworks and firewall rules today. Cloud NAT and external addresses come next, then Cloud
   SQL and Pub/Sub once cloud-in-k8s serves them: pages and a registry entry each, plus an
   allow-list line for a new service.
 - **Compute is not in the end-to-end suite.** A kind cluster in CI cannot run KubeVirt guests
-  reliably, so the Compute pages are covered by the component tests against the fake backend.
+  reliably, so the Compute and VPC network pages are covered by the component tests against the fake backend.
