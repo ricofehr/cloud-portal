@@ -12,8 +12,8 @@ the Google Cloud console, and SHALL NOT show placeholders for services that are 
 
 #### Scenario: Navigation contents
 - **WHEN** a signed-in person opens the navigation menu
-- **THEN** they see IAM and admin entries (IAM, service accounts, roles, manage resources) and no
-  entry for any other service
+- **THEN** they see IAM and admin entries (IAM, service accounts, roles, manage resources) and
+  Compute Engine entries (VM instances, disks, images), and no entry for any other service
 
 ### Requirement: Project selection
 The console SHALL let the person pick the current project among the projects the platform lists
@@ -33,8 +33,10 @@ to it.
 - **THEN** the console asks them to select or create a project instead of showing an error
 
 ### Requirement: Feedback on long-running operations
-The console SHALL follow every operation the platform returns until it is done, SHALL show its
-progress and outcome as a notification, and SHALL refresh the affected list when it succeeds.
+The console SHALL follow every operation the platform returns until it is done, whatever its
+scope (a Resource Manager operation, or a zonal, regional or global Compute operation), SHALL
+show its progress and outcome as a notification, and SHALL refresh the affected list when it
+succeeds.
 
 #### Scenario: Operation succeeds
 - **WHEN** the person creates a resource and the platform returns an operation
@@ -44,6 +46,10 @@ progress and outcome as a notification, and SHALL refresh the affected list when
 #### Scenario: Operation fails
 - **WHEN** an operation finishes with an error
 - **THEN** the notification shows the platform's error message
+
+#### Scenario: Zonal operation
+- **WHEN** the platform returns an operation of zone `us-central1-a` for an instance creation
+- **THEN** the console follows it in that zone until it is done
 
 ### Requirement: Platform errors are shown as they are
 The console SHALL show the message of a platform error to the person, and SHALL distinguish a
