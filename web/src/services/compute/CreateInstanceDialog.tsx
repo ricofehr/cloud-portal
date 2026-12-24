@@ -8,13 +8,15 @@ import { useOperation } from '../../api/operations';
 import { projectSearch } from '../../app/project';
 import { FormDialog } from '../../components/FormDialog';
 import { areValidLabels, fromLabels, LabelsEditor, toLabels } from '../../components/LabelsEditor';
+import { addressesKey } from '../network/addresses';
 import { BootDiskFields } from './BootDiskFields';
 import { type BootDiskForm, emptyBootDisk, resolveBootDisk } from './bootDisk';
 import { useConsoleConfig } from './config';
 import { disksKey, useDisks } from './disks';
 import { GuestConfigFields } from './GuestConfigFields';
 import { isChosen, minimumSizeGb, useImageCatalogue } from './images';
-import { createInstance, type GuestMetadata, instancesKey, unattachedDisks } from './instances';
+import { ExternalIpField } from './ExternalIpDialog';
+import { createInstance, type ExternalIpChoice, type GuestMetadata, instancesKey, unattachedDisks } from './instances';
 import { regionOf, useDiskTypes, useMachineTypes, useSubnetworks, useZones } from './locations';
 import { isValidResourceName, nameOf, RESOURCE_NAME_RULE } from './names';
 import { areValidTags, parseTags } from './tags';
@@ -29,6 +31,7 @@ export function CreateInstanceDialog({ project, onClose }: { project: string; on
   const [tags, setTags] = useState('');
   const [labels, setLabels] = useState(toLabels());
   const [guest, setGuest] = useState<GuestMetadata>({});
+  const [externalIp, setExternalIp] = useState<ExternalIpChoice>({ kind: 'none' });
   const follow = useOperation();
 
   const zones = useZones(project);
@@ -49,6 +52,8 @@ export function CreateInstanceDialog({ project, onClose }: { project: string; on
   const parsedTags = parseTags(tags);
 
   const changeZone = (next: string) => {
+    const nextRegion = regionOf(zones.data?.find((candidate) => candidate.name === next));
+    if (nextRegion !== region && externalIp.kind === 'static') setExternalIp({ kind: 'none' });
     setZone(next);
     setMachineType('');
     setSubnetwork('');
@@ -75,10 +80,11 @@ export function CreateInstanceDialog({ project, onClose }: { project: string; on
       tags: parsedTags,
       labels: fromLabels(labels),
       metadata: guest,
+      externalIp,
     });
     void follow(operation, {
       description: `Creating instance ${name}`,
-      invalidate: [instancesKey(project), disksKey(project)],
+      invalidate: [instancesKey(project), disksKey(project), addressesKey(project)],
     });
   };
 
@@ -145,6 +151,7 @@ export function CreateInstanceDialog({ project, onClose }: { project: string; on
           </Link>
         </Alert>
       )}
+      <ExternalIpField project={project} region={region} value={externalIp} onChange={setExternalIp} optional />
       <BootDiskFields
         value={bootDisk}
         onChange={setBootDisk}

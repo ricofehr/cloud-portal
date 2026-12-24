@@ -28,6 +28,8 @@ test('the navigation menu shows the registered service areas and nothing else', 
     'Images',
     'VPC networks',
     'Firewall',
+    'Cloud NAT',
+    'IP addresses',
   ]);
 });
 

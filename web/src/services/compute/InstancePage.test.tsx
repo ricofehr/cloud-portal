@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, test } from 'vitest';
-import { type Backend, instance, project, startBackend } from '../../test/backend';
+import { address as staticAddress, apiError, type Backend, instance, LINK, project, startBackend } from '../../test/backend';
 import { renderConsole } from '../../test/render';
 
 const PAGE = '/compute/instances/us-central1-a/web-1?project=my-project';
@@ -13,6 +13,7 @@ function startWithInstance(overrides: Parameters<typeof instance>[3] = {}): Back
   backend.projects = [project('my-project')];
   backend.instances['my-project'] = [instance('my-project', 'us-central1-a', 'web-1', overrides)];
   backend.disks['my-project'] = [];
+  backend.addresses['my-project'] = [];
   return backend;
 }
 
@@ -39,6 +40,7 @@ test('the details of an instance are shown', async () => {
   expect(details.getByRole('row', { name: /^Zone us-central1-a/ })).toBeInTheDocument();
   expect(details.getByRole('row', { name: /^Machine type e2-small/ })).toBeInTheDocument();
   expect(details.getByRole('row', { name: /^Internal IP 10\.128\.0\.2/ })).toBeInTheDocument();
+  expect(details.getByRole('row', { name: /^External IP None/ })).toBeInTheDocument();
   expect(details.getByRole('row', { name: /^Network default/ })).toBeInTheDocument();
   expect(details.getByRole('link', { name: 'default' })).toHaveAttribute('href', '/networking/networks/default?project=my-project');
   expect(details.getByRole('row', { name: /^Subnetwork default/ })).toBeInTheDocument();
@@ -204,4 +206,131 @@ test('the metadata dialog states that changes apply at the next boot and keeps t
     ],
     fingerprint: 'metadata-fp-0',
   });
+});
+
+const INSTANCE_LINK = `${LINK}/projects/my-project/zones/us-central1-a/instances/web-1`;
+const externalIp = async () => (await detailsOf()).getByRole('row', { name: /^External IP/ });
+const withAccess = (natIP?: string) => ({
+  networkInterfaces: [
+    {
+      network: `${LINK}/projects/my-project/global/networks/default`,
+      subnetwork: `${LINK}/projects/my-project/regions/us-central1/subnetworks/default`,
+      networkIP: '10.128.0.2',
+      accessConfigs: [{ name: 'External NAT', type: 'ONE_TO_ONE_NAT', natIP }],
+    },
+  ],
+});
+
+test('the external IP row shows the address of the access configuration and offers to remove it', async () => {
+  startWithInstance(withAccess('203.0.113.7'));
+  renderConsole(PAGE);
+
+  expect(await externalIp()).toHaveTextContent('203.0.113.7');
+  expect(screen.getByRole('button', { name: 'Remove the external IP' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Add an external IP' })).not.toBeInTheDocument();
+});
+
+test('the external IP row reads Allocating while the platform has not given an address yet', async () => {
+  startWithInstance(withAccess());
+  renderConsole(PAGE);
+
+  expect(await externalIp()).toHaveTextContent('Allocating');
+});
+
+test('the external IP row says an ephemeral address comes at start when the instance is not running', async () => {
+  startWithInstance({ ...withAccess(), status: 'TERMINATED' });
+  renderConsole(PAGE);
+
+  expect(await externalIp()).toHaveTextContent('Ephemeral, assigned at start');
+});
+
+test('an ephemeral external IP is added and the allocated address shown once the operation is done', async () => {
+  const backend = startWithInstance();
+  renderConsole(PAGE);
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Add an external IP' }));
+  const dialog = within(await screen.findByRole('dialog'));
+  expect(dialog.getByRole('combobox', { name: /^External IP/ })).toHaveTextContent('Ephemeral');
+  await userEvent.click(dialog.getByRole('button', { name: 'Add' }));
+
+  expect(await screen.findByText('Adding an external IP to instance web-1 succeeded')).toBeInTheDocument();
+  await waitFor(async () => expect(await externalIp()).toHaveTextContent(/203\.0\.113\.\d+/));
+  expect(backend.sent('POST', `${INSTANCE}/addAccessConfig`)[0]?.body).toEqual({ name: 'External NAT', type: 'ONE_TO_ONE_NAT' });
+  expect(screen.getByRole('button', { name: 'Remove the external IP' })).toBeInTheDocument();
+});
+
+test('a reserved address of the instance region is added and is then in use by the instance', async () => {
+  const backend = startWithInstance();
+  backend.addresses['my-project'] = [
+    staticAddress('my-project', 'us-central1', 'web-ip', { address: '203.0.113.10' }),
+    staticAddress('my-project', 'europe-west1', 'eu-ip', { address: '203.0.113.12' }),
+  ];
+  renderConsole(PAGE);
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Add an external IP' }));
+  const dialog = within(await screen.findByRole('dialog'));
+  await userEvent.click(dialog.getByRole('combobox', { name: /^External IP/ }));
+  expect(await screen.findByRole('option', { name: 'web-ip (203.0.113.10)' })).toBeInTheDocument();
+  expect(screen.queryByRole('option', { name: /eu-ip/ })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('option', { name: 'web-ip (203.0.113.10)' }));
+  await userEvent.click(dialog.getByRole('button', { name: 'Add' }));
+
+  expect(await screen.findByText('Adding an external IP to instance web-1 succeeded')).toBeInTheDocument();
+  await waitFor(async () => expect(await externalIp()).toHaveTextContent('203.0.113.10'));
+  expect(backend.sent('POST', `${INSTANCE}/addAccessConfig`)[0]?.body).toEqual({
+    name: 'External NAT',
+    type: 'ONE_TO_ONE_NAT',
+    natIP: '203.0.113.10',
+  });
+  const used = backend.addresses['my-project'][0];
+  expect(used?.status).toBe('IN_USE');
+  expect(used?.users).toEqual([INSTANCE_LINK]);
+});
+
+test('removing the external IP asks for confirmation, then shows none and frees the static address', async () => {
+  const backend = startWithInstance(withAccess('203.0.113.10'));
+  backend.addresses['my-project'] = [
+    staticAddress('my-project', 'us-central1', 'web-ip', { address: '203.0.113.10', status: 'IN_USE', users: [INSTANCE_LINK] }),
+  ];
+  renderConsole(PAGE);
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Remove the external IP' }));
+  expect(backend.sent('POST', `${INSTANCE}/deleteAccessConfig`)).toHaveLength(0);
+  await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Remove' }));
+
+  expect(await screen.findByText('Removing the external IP of instance web-1 succeeded')).toBeInTheDocument();
+  await waitFor(async () => expect(await externalIp()).toHaveTextContent('None'));
+  expect(backend.sent('POST', `${INSTANCE}/deleteAccessConfig`)).toHaveLength(1);
+  expect(backend.addresses['my-project']?.[0]).toMatchObject({ status: 'RESERVED', users: [] });
+  expect(screen.getByRole('button', { name: 'Add an external IP' })).toBeInTheDocument();
+});
+
+test('reserved addresses that cannot be listed are explained in the external IP field', async () => {
+  const backend = startWithInstance();
+  delete backend.addresses['my-project'];
+  renderConsole(PAGE);
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Add an external IP' }));
+  const dialog = within(await screen.findByRole('dialog'));
+  expect(await dialog.findByText(/Reserved addresses could not be listed: .*compute\.addresses\.list/)).toBeInTheDocument();
+});
+
+test('a refusal of the platform is shown and the instance keeps no external IP', async () => {
+  const backend = startWithInstance();
+  backend.failNext(
+    'POST',
+    `${INSTANCE}/addAccessConfig`,
+    apiError(403, 'QUOTA_EXCEEDED', 'Quota "IN_USE_ADDRESSES" exceeded. Limit: 1.0 in region us-central1.'),
+  );
+  renderConsole(PAGE);
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Add an external IP' }));
+  const dialog = within(await screen.findByRole('dialog'));
+  await userEvent.click(dialog.getByRole('button', { name: 'Add' }));
+
+  expect(await dialog.findByText(/Quota "IN_USE_ADDRESSES" exceeded/)).toBeInTheDocument();
+  await userEvent.click(dialog.getByRole('button', { name: 'Cancel' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  expect(await externalIp()).toHaveTextContent('None');
+  expect(backend.instances['my-project']![0]!.networkInterfaces![0]!.accessConfigs).toBeUndefined();
 });

@@ -2,10 +2,12 @@ import { http, HttpResponse, type JsonBodyType } from 'msw';
 import type { Operation } from '../api/operations';
 import type { Disk } from '../services/compute/disks';
 import type { Image } from '../services/compute/images';
-import type { AttachedDisk, Instance, MetadataItem } from '../services/compute/instances';
+import type { AccessConfig, AttachedDisk, Instance, MetadataItem } from '../services/compute/instances';
 import type { DiskType, MachineType, Subnetwork, Zone } from '../services/compute/locations';
+import type { Address } from '../services/network/addresses';
 import type { Firewall } from '../services/network/firewalls';
 import type { Network } from '../services/network/networks';
+import type { Nat, Router } from '../services/network/routers';
 import type { Policy } from '../services/iam/policy';
 import type { Role } from '../services/iam/roles';
 import type { ServiceAccount, ServiceAccountKey } from '../services/iam/serviceAccounts';
@@ -102,6 +104,33 @@ export function network(name: string, overrides: Partial<Network> = {}): Network
   };
 }
 
+export function router(projectId: string, region: string, name: string, networkName: string, overrides: Partial<Router> = {}): Router {
+  return {
+    name,
+    region: `${LINK}/projects/${projectId}/regions/${region}`,
+    network: `${LINK}/projects/${projectId}/global/networks/${networkName}`,
+    ...overrides,
+  };
+}
+
+export function nat(name: string, overrides: Partial<Nat> = {}): Nat {
+  return { name, natIpAllocateOption: 'AUTO_ONLY', sourceSubnetworkIpRangesToNat: 'ALL_SUBNETWORKS_ALL_IP_RANGES', ...overrides };
+}
+
+export function address(projectId: string, region: string, name: string, overrides: Partial<Address> = {}): Address {
+  return {
+    name,
+    region: `${LINK}/projects/${projectId}/regions/${region}`,
+    address: '203.0.113.10',
+    status: 'RESERVED',
+    users: [],
+    labels: {},
+    labelFingerprint: 'address-fp-0',
+    creationTimestamp: '2026-12-01T09:00:00Z',
+    ...overrides,
+  };
+}
+
 export function firewall(projectId: string, name: string, networkName: string, overrides: Partial<Firewall> = {}): Firewall {
   return {
     name,
@@ -184,6 +213,11 @@ export class Backend {
   subnetworks: Record<string, Subnetwork[]> = {};
   networks: Record<string, Network[]> = {};
   firewalls: Record<string, Firewall[]> = {};
+  routers: Record<string, Router[]> = {};
+  addresses: Record<string, Address[]> = {};
+  /** The address each NAT (`project/router`) leaves from; a NAT absent from here is still allocating. */
+  natAddresses: Record<string, string> = {};
+  private externalAddresses = 0;
   disks: Record<string, Disk[]> = {};
   instances: Record<string, Instance[]> = {};
   /** What each instance (`project/zone/name`) wrote to its serial port. */
@@ -297,6 +331,21 @@ export class Backend {
       return created;
     };
 
+    const findRouter = (params: Record<string, string>) =>
+      this.routers[params.project!]?.find((found) => found.name === params.router && found.region.endsWith(`/regions/${params.region}`));
+    const findAddress = (params: Record<string, string>) =>
+      this.addresses[params.project!]?.find((found) => found.name === params.address && found.region.endsWith(`/regions/${params.region}`));
+    /** The platform's refusal of a NAT on a network that already has one on another router. */
+    const secondNat = (projectId: string, candidate: Router) => {
+      if ((candidate.nats ?? []).length === 0) return undefined;
+      const other = (this.routers[projectId] ?? []).find(
+        (found) => found.name !== candidate.name && found.network === candidate.network && (found.nats ?? []).length > 0,
+      );
+      if (!other) return undefined;
+      const networkName = candidate.network.slice(candidate.network.lastIndexOf('/') + 1);
+      return apiError(400, 'INVALID_ARGUMENT', `network "${networkName}" already has NAT "${other.nats![0]!.name}" on router "${other.name}": a network has at most one NAT on this platform`);
+    };
+
     return [
       this.route('get', `${compute}/regions`, (_, __, url) => this.paged('items', REGIONS.map(({ name }) => ({ name, status: 'UP' })), url)),
 
@@ -389,6 +438,80 @@ export class Backend {
         this.firewalls[params.project!] = this.firewalls[params.project!]!.filter((other) => other !== found);
         return this.scopedOperation(params.project!, undefined, 'delete', found.name);
       }),
+      this.route('get', `${compute}/regions/:region/routers`, ({ project: projectId, region }, __, url) =>
+        this.paged('items', (this.routers[projectId!] ?? []).filter((found) => found.region.endsWith(`/regions/${region}`)), url),
+      ),
+      this.route('get', `${compute}/regions/:region/routers/:router`, (params) => findRouter(params) ?? notFound(params.router!)),
+      this.route('get', `${compute}/regions/:region/routers/:router/getRouterStatus`, (params) => {
+        const found = findRouter(params);
+        if (!found) return notFound(params.router!);
+        const natIp = this.natAddresses[`${params.project}/${found.name}`];
+        return {
+          kind: 'compute#routerStatusResponse',
+          result: { natStatus: (found.nats ?? []).map(({ name }) => ({ name, ...(natIp ? { autoAllocatedNatIps: [natIp] } : {}) })) },
+        };
+      }),
+      this.route('post', `${compute}/regions/:region/routers`, ({ project: projectId, region }, body: Router) => {
+        const routers = (this.routers[projectId!] ??= []);
+        if (routers.some((found) => found.name === body.name && found.region.endsWith(`/regions/${region}`))) return exists(body.name);
+        const networkName = body.network.slice(body.network.lastIndexOf('/') + 1);
+        if (!findNetwork(projectId!, networkName)) return notFound(networkName);
+        const created = router(projectId!, region!, body.name, networkName, { nats: body.nats ?? [], ...(body.bgp ? { bgp: body.bgp } : {}) });
+        const refused = secondNat(projectId!, created);
+        if (refused) return refused;
+        routers.push(created);
+        return this.scopedOperation(projectId!, region, 'insert', body.name);
+      }),
+      this.route('patch', `${compute}/regions/:region/routers/:router`, (params, body: Partial<Router>) => {
+        const found = findRouter(params);
+        if (!found) return notFound(params.router!);
+        const refused = secondNat(params.project!, { ...found, ...body });
+        if (refused) return refused;
+        Object.assign(found, body);
+        return this.scopedOperation(params.project!, params.region, 'patch', found.name);
+      }),
+      this.route('delete', `${compute}/regions/:region/routers/:router`, (params) => {
+        const found = findRouter(params);
+        if (!found) return notFound(params.router!);
+        this.routers[params.project!] = this.routers[params.project!]!.filter((other) => other !== found);
+        return this.scopedOperation(params.project!, params.region, 'delete', found.name);
+      }),
+
+      this.route('get', `${compute}/aggregated/addresses`, ({ project: projectId }, __, url) => {
+        const addresses = this.addresses[projectId!];
+        return addresses ? this.aggregated('addresses', addresses, url) : denied('compute.addresses.list', projectId!);
+      }),
+      this.route('get', `${compute}/regions/:region/addresses/:address`, (params) => findAddress(params) ?? notFound(params.address!)),
+      this.route('post', `${compute}/regions/:region/addresses`, ({ project: projectId, region }, body: Address) => {
+        const addresses = (this.addresses[projectId!] ??= []);
+        if (addresses.some((found) => found.name === body.name && found.region.endsWith(`/regions/${region}`))) return exists(body.name);
+        this.externalAddresses += 1;
+        addresses.push(
+          address(projectId!, region!, body.name, {
+            address: `203.0.113.${100 + this.externalAddresses}`,
+            description: body.description,
+            labels: body.labels ?? {},
+            creationTimestamp: '2026-12-02T09:00:00Z',
+          }),
+        );
+        return this.scopedOperation(projectId!, region, 'insert', body.name);
+      }),
+      this.route('post', `${compute}/regions/:region/addresses/:address/setLabels`, (params, body: { labels: Record<string, string>; labelFingerprint: string }) => {
+        const found = findAddress(params);
+        if (!found) return notFound(params.address!);
+        if (body.labelFingerprint !== found.labelFingerprint) return stale();
+        Object.assign(found, { labels: body.labels, labelFingerprint: this.nextFingerprint('address') });
+        return this.scopedOperation(params.project!, params.region, 'setLabels', found.name);
+      }),
+      this.route('delete', `${compute}/regions/:region/addresses/:address`, (params) => {
+        const found = findAddress(params);
+        if (!found) return notFound(params.address!);
+        if ((found.users ?? []).length > 0) {
+          return inUse(`The address resource '${found.name}' is already being used by '${found.users![0]!.slice(found.users![0]!.lastIndexOf('/') + 1)}'`);
+        }
+        this.addresses[params.project!] = this.addresses[params.project!]!.filter((other) => other !== found);
+        return this.scopedOperation(params.project!, params.region, 'delete', found.name);
+      }),
     ];
   }
 
@@ -414,6 +537,25 @@ export class Backend {
       });
     const diskLink = (projectId: string, zoneName: string, name: string) => `${LINK}/projects/${projectId}/zones/${zoneName}/disks/${name}`;
     const instanceLink = (found: Instance) => `${found.zone}/instances/${found.name}`;
+    /** Gives an instance the access configuration asked for, holding the static address it names; a refusal otherwise. */
+    const giveExternalAccess = (projectId: string, found: Instance, config: AccessConfig): Response | undefined => {
+      const nic = found.networkInterfaces![0]!;
+      if ((nic.accessConfigs ?? []).length > 0) {
+        return apiError(400, 'INVALID_ARGUMENT', `the interface of instance "${found.name}" already holds access configuration "${nic.accessConfigs![0]!.name}": an interface holds at most one`);
+      }
+      const region = found.zone.slice(found.zone.lastIndexOf('/') + 1).replace(/-[a-z]$/, '');
+      let natIP = config.natIP;
+      if (natIP) {
+        const held = this.addresses[projectId]?.find((candidate) => candidate.address === natIP && candidate.region.endsWith(`/regions/${region}`));
+        if (!held || (held.users ?? []).length > 0) return apiError(400, 'INVALID_ARGUMENT', `address ${natIP} is not a free static address of region "${region}"`);
+        Object.assign(held, { users: [instanceLink(found)], status: 'IN_USE' });
+      } else {
+        this.externalAddresses += 1;
+        natIP = `203.0.113.${200 + this.externalAddresses}`;
+      }
+      nic.accessConfigs = [{ name: config.name ?? 'External NAT', type: 'ONE_TO_ONE_NAT', natIP }];
+      return undefined;
+    };
     const useDisk = (projectId: string, source: string, user: string) => {
       const used = this.disks[projectId]?.find((candidate) => source.endsWith(`/disks/${candidate.name}`));
       used?.users?.push(user);
@@ -487,7 +629,7 @@ export class Backend {
       this.route(
         'post',
         `${zonal}/instances`,
-        ({ project: projectId, zone: zoneName }, body: Instance & { disks: (AttachedDisk & { initializeParams?: { sourceImage: string; diskSizeGb: string; diskType: string } })[]; networkInterfaces: { subnetwork: string }[] }) => {
+        ({ project: projectId, zone: zoneName }, body: Instance & { disks: (AttachedDisk & { initializeParams?: { sourceImage: string; diskSizeGb: string; diskType: string } })[]; networkInterfaces: { subnetwork: string; accessConfigs?: AccessConfig[] }[] }) => {
           const instances = (this.instances[projectId!] ??= []);
           if (instances.some((found) => found.name === body.name)) {
             return apiError(409, 'ALREADY_EXISTS', `The resource '${body.name}' already exists`);
@@ -499,6 +641,9 @@ export class Backend {
             labels: body.labels ?? {},
             metadata: { items: body.metadata?.items ?? [], fingerprint: 'metadata-fp-0' },
           });
+          const access = body.networkInterfaces[0]!.accessConfigs?.[0];
+          const refused = access && giveExternalAccess(projectId!, created, access);
+          if (refused) return refused;
           const boot = body.disks[0]!;
           const bootName = boot.initializeParams ? body.name : boot.source!.slice(boot.source!.lastIndexOf('/') + 1);
           if (boot.initializeParams) {
@@ -521,6 +666,8 @@ export class Backend {
         const found = findInstance(params);
         if (!found) return notFound(params.instance!);
         const link = instanceLink(found);
+        const held = this.addresses[params.project!]?.find((candidate) => candidate.users?.includes(link));
+        if (held) Object.assign(held, { users: [], status: 'RESERVED' });
         for (const attached of found.disks ?? []) {
           const used = this.disks[params.project!]?.find((candidate) => attached.source?.endsWith(`/disks/${candidate.name}`));
           if (!used) continue;
@@ -533,6 +680,16 @@ export class Backend {
       instanceAction('start', (found) => void (found.status = 'RUNNING')),
       instanceAction('stop', (found) => void (found.status = 'TERMINATED')),
       instanceAction('reset', () => undefined),
+      instanceAction('addAccessConfig', (found, params, body: AccessConfig) => giveExternalAccess(params.project!, found, body)),
+      instanceAction('deleteAccessConfig', (found, params, __, url) => {
+        const nic = found.networkInterfaces![0]!;
+        const config = nic.accessConfigs?.find((candidate) => candidate.name === url.searchParams.get('accessConfig'));
+        if (!config) return apiError(400, 'INVALID_ARGUMENT', `the interface of instance "${found.name}" has no access configuration "${url.searchParams.get('accessConfig')}"`);
+        const held = this.addresses[params.project!]?.find((candidate) => candidate.users?.includes(instanceLink(found)));
+        if (held) Object.assign(held, { users: [], status: 'RESERVED' });
+        nic.accessConfigs = [];
+        return undefined;
+      }),
       instanceAction('attachDisk', (found, params, body: { source: string }) => {
         const used = useDisk(params.project!, body.source, instanceLink(found));
         if (!used) return notFound(body.source);
