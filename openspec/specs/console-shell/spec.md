@@ -14,7 +14,7 @@ the Google Cloud console, and SHALL NOT show placeholders for services that are 
 - **WHEN** a signed-in person opens the navigation menu
 - **THEN** they see IAM and admin entries (IAM, service accounts, roles, manage resources),
   Compute Engine entries (VM instances, disks, images) and VPC network entries (VPC networks,
-  firewall), and no entry for any other service
+  firewall, Cloud NAT, IP addresses), and no entry for any other service
 
 ### Requirement: Project selection
 The console SHALL let the person pick the current project among the projects the platform lists
