@@ -6,6 +6,8 @@ import HubIcon from '@mui/icons-material/HubOutlined';
 import LayersIcon from '@mui/icons-material/LayersOutlined';
 import ManageAccountsIcon from '@mui/icons-material/ManageAccountsOutlined';
 import PersonAddIcon from '@mui/icons-material/PersonAddAlt1Outlined';
+import PublicIcon from '@mui/icons-material/PublicOutlined';
+import RouterIcon from '@mui/icons-material/RouterOutlined';
 import SecurityIcon from '@mui/icons-material/SecurityOutlined';
 import type { SvgIconComponent } from '@mui/icons-material';
 import type { ComponentType } from 'react';
@@ -18,7 +20,9 @@ import { RoleDetailPage } from './iam/RoleDetailPage';
 import { RolesPage } from './iam/RolesPage';
 import { ServiceAccountPage } from './iam/ServiceAccountPage';
 import { ServiceAccountsPage } from './iam/ServiceAccountsPage';
+import { AddressesPage } from './network/AddressesPage';
 import { FirewallsPage } from './network/FirewallsPage';
+import { NatsPage } from './network/NatsPage';
 import { NetworkPage } from './network/NetworkPage';
 import { NetworksPage } from './network/NetworksPage';
 import { ManageResourcesPage } from './resource-manager/ManageResourcesPage';
@@ -115,5 +119,19 @@ export const serviceAreas: ServiceArea[] = [
     Icon: SecurityIcon,
     path: '/networking/firewalls',
     routes: [{ path: '/networking/firewalls', projectScoped: true, Page: FirewallsPage }],
+  },
+  {
+    title: 'Cloud NAT',
+    group: VPC_NETWORK,
+    Icon: RouterIcon,
+    path: '/networking/nats',
+    routes: [{ path: '/networking/nats', projectScoped: true, Page: NatsPage }],
+  },
+  {
+    title: 'IP addresses',
+    group: VPC_NETWORK,
+    Icon: PublicIcon,
+    path: '/networking/addresses',
+    routes: [{ path: '/networking/addresses', projectScoped: true, Page: AddressesPage }],
   },
 ];

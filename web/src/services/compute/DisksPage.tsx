@@ -11,10 +11,10 @@ import { useOperation } from '../../api/operations';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { type Column, DataTable } from '../../components/DataTable';
 import { ErrorState } from '../../components/ErrorState';
+import { FingerprintedLabelsDialog } from '../../components/FingerprintedLabelsDialog';
 import { PageHeader } from '../../components/PageHeader';
 import { CreateDiskDialog } from './CreateDiskDialog';
-import { DiskLabelsDialog } from './DiskLabelsDialog';
-import { type Disk, deleteDisk, disksKey, isUnused, useDisks } from './disks';
+import { type Disk, deleteDisk, disksKey, isUnused, setDiskLabels, useDisks } from './disks';
 import { nameOf } from './names';
 import { ResizeDiskDialog } from './ResizeDiskDialog';
 
@@ -104,7 +104,16 @@ export function DisksPage({ project }: { project: string }) {
       )}
       {dialog?.kind === 'create' && <CreateDiskDialog project={project} onClose={close} />}
       {dialog?.kind === 'resize' && dialogDisk && <ResizeDiskDialog project={project} disk={dialogDisk} onClose={close} />}
-      {dialog?.kind === 'labels' && dialogDisk && <DiskLabelsDialog project={project} disk={dialogDisk} onClose={close} />}
+      {dialog?.kind === 'labels' && dialogDisk && (
+        <FingerprintedLabelsDialog
+          subject={`disk ${dialogDisk.name}`}
+          resource={dialogDisk}
+          labelsOf={(disk) => disk.labels}
+          save={(disk, labels) => setDiskLabels(project, disk, labels)}
+          invalidate={[disksKey(project)]}
+          onClose={close}
+        />
+      )}
       {dialog?.kind === 'delete' && dialogDisk && (
         <ConfirmDialog
           title={`Delete disk ${dialogDisk.name}`}

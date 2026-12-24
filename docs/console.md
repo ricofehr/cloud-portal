@@ -24,7 +24,7 @@ is remembered in the browser.
 | Page | Address | Scope | What it does |
 |---|---|---|---|
 | VM instances | `/compute/instances` | project | Lists the instances of every zone. Creates an instance. |
-| VM instance | `/compute/instances/<zone>/<name>` | project | Shows an instance. Starts, stops, resets and deletes it; attaches and detaches data disks; edits its labels, network tags and metadata; shows its serial port output. |
+| VM instance | `/compute/instances/<zone>/<name>` | project | Shows an instance. Starts, stops, resets and deletes it; attaches and detaches data disks; edits its labels, network tags and metadata; adds or removes its external IP; shows its serial port output. |
 | Disks | `/compute/disks` | project | Lists the disks of every zone. Creates a disk, blank or from an image; grows it; edits its labels; deletes an unused disk. |
 | Images | `/compute/images` | platform | Lists the public images of the image projects the portal is configured with. |
 
@@ -33,6 +33,11 @@ is remembered in the browser.
   family (a family resolves to its newest ready image), or an existing unattached disk of the
   zone. The instance gets one network interface, on a subnetwork of the zone's region. A new
   project has no network: when the region has none, the form links to the VPC networks page.
+- **External IP.** An instance has no external IP unless you ask for one: an ephemeral address the
+  platform allocates, or a static address reserved in the zone's region. On the instance page the
+  external IP can be added or removed, running or not; to change it, remove it and add another.
+  Without an external IP, an instance reaches outside addresses only through a Cloud NAT covering
+  its subnetwork.
 - **Guest configuration.** SSH keys, a startup script and cloud-init user data are stored as the
   metadata keys `ssh-keys`, `startup-script` and `user-data`. A metadata change on a running
   instance applies at its next boot.
@@ -57,6 +62,8 @@ is remembered in the browser.
 | VPC networks | `/networking/networks` | project | Lists the networks with their subnet mode, subnetworks and regions. Creates a network. |
 | VPC network | `/networking/networks/<name>` | project | Shows a network, its subnetworks and its firewall rules. Adds and deletes subnetworks; deletes the network. |
 | Firewall | `/networking/firewalls` | project | Lists the firewall rules. Creates, edits, enables, disables and deletes a rule. |
+| Cloud NAT | `/networking/nats` | project | Lists the NATs of every region with their address. Creates a NAT, changes what it covers, deletes it. |
+| IP addresses | `/networking/addresses` | project | Lists the static external addresses and the instance using each. Reserves an address, edits its labels, releases it. |
 
 - **Subnet mode.** An auto mode network gets one subnetwork per region, named after the network.
   A custom mode network starts empty: add its subnetworks on the network's page. Routing is
@@ -73,6 +80,14 @@ is remembered in the browser.
 - **Editing a rule** replaces it with what the form holds. Name, network and direction cannot
   change. Rules carry no fingerprint, so the last save wins; the form loads the rule fresh when it
   opens. Enable and disable change only that flag.
+- **Cloud NAT.** A network has at most one NAT; its addresses are allocated automatically and
+  shown once the platform holds them. A NAT covers every subnetwork of its region, or the ones you
+  choose. It lives on a router: pick a router of the network and region that has no NAT, or let
+  the console create one. Routers have no page of their own, so deleting a NAT deletes its router
+  too when the router holds nothing else; a router with BGP settings keeps them.
+- **IP addresses.** Static external IPv4 addresses, one region each. An address used by an
+  instance names it and cannot be released until the instance lets it go. Labels are written with
+  the fingerprint the page read, as for disks.
 
 ## Behaviour worth knowing
 
@@ -101,10 +116,11 @@ is remembered in the browser.
 - Predefined roles only: no custom roles, no IAM conditions.
 - No audit logs, quotas, billing or API enablement pages.
 - Compute Engine has VM instances, disks and images only: no SSH in the browser, no instance
-  templates, snapshots or custom images. No Cloud NAT or external address pages yet.
+  templates, snapshots or custom images.
 - VPC networks offer what the platform serves: regional routing, one IPv4 range per subnetwork,
   firewall rules on network tags. No IPv6, secondary ranges, Private Google Access, flow logs,
-  service-account targets or firewall logging.
+  service-account targets or firewall logging. Cloud NAT allocates its addresses automatically:
+  no manual NAT addresses, NAT rules or logging. No network tiers, internal or global addresses.
 - Cloud SQL and Pub/Sub are not offered because cloud-in-k8s does not serve them.
 - `allUsers` and `allAuthenticatedUsers` are displayed when a policy holds them but cannot be
   granted from the console.

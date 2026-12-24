@@ -19,10 +19,15 @@ import { projectSearch } from '../../app/project';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { ErrorState } from '../../components/ErrorState';
 import { PageHeader } from '../../components/PageHeader';
+import { addressesKey } from '../network/addresses';
 import { disksKey } from './disks';
+import { AddExternalIpDialog } from './ExternalIpDialog';
 import { InstanceDisksPanel } from './InstanceDisksPanel';
 import { LabelsDialog, MetadataDialog, TagsDialog } from './InstanceSettingsDialogs';
 import {
+  type AccessConfig,
+  accessConfigOf,
+  deleteAccessConfig,
   deleteInstance,
   type Instance,
   instanceKey,
@@ -38,7 +43,7 @@ import { SerialPortPanel } from './SerialPortPanel';
 
 type OpenDialog =
   | { kind: 'power'; action: Exclude<PowerAction, 'start'> }
-  | { kind: 'delete' | 'labels' | 'tags' | 'metadata' };
+  | { kind: 'delete' | 'labels' | 'tags' | 'metadata' | 'add-external-ip' | 'remove-external-ip' };
 
 const ACTIONS: Record<PowerAction, { label: string; progressive: string }> = {
   start: { label: 'Start', progressive: 'Starting' },
@@ -106,6 +111,7 @@ function InstanceDetails({ project, instance, backTo }: InstanceDetailsProps) {
   const nic = instance.networkInterfaces?.[0];
   const close = () => setDialog(undefined);
   const refreshKeys = [instanceKey(project, zone, instance.name), instancesKey(project)];
+  const access = accessConfigOf(instance);
 
   const power = async (action: PowerAction) => {
     const operation = await runPowerAction(project, instance, action);
@@ -122,6 +128,15 @@ function InstanceDetails({ project, instance, backTo }: InstanceDetailsProps) {
       invalidate: [instancesKey(project), disksKey(project)],
     });
     await navigate(backTo);
+  };
+
+  const removeExternalIp = async () => {
+    if (!access) return;
+    const operation = await deleteAccessConfig(project, instance, access);
+    void follow(operation, {
+      description: `Removing the external IP of instance ${instance.name}`,
+      invalidate: [...refreshKeys, addressesKey(project)],
+    });
   };
 
   const start = () => {
@@ -166,6 +181,22 @@ function InstanceDetails({ project, instance, backTo }: InstanceDetailsProps) {
             <Detail label="Zone">{zone}</Detail>
             <Detail label="Machine type">{nameOf(instance.machineType)}</Detail>
             <Detail label="Internal IP">{internalIP(instance)}</Detail>
+            <Detail
+              label="External IP"
+              action={
+                access ? (
+                  <Button onClick={() => setDialog({ kind: 'remove-external-ip' })} aria-label="Remove the external IP">
+                    Remove
+                  </Button>
+                ) : (
+                  <Button onClick={() => setDialog({ kind: 'add-external-ip' })} aria-label="Add an external IP">
+                    Add
+                  </Button>
+                )
+              }
+            >
+              {externalIpLabel(access, instance.status)}
+            </Detail>
             <Detail label="Network">
               {nic?.network ? (
                 <Link
@@ -224,9 +255,29 @@ function InstanceDetails({ project, instance, backTo }: InstanceDetailsProps) {
           </Alert>
         </ConfirmDialog>
       )}
+      {dialog?.kind === 'add-external-ip' && <AddExternalIpDialog project={project} instance={instance} onClose={close} />}
+      {dialog?.kind === 'remove-external-ip' && (
+        <ConfirmDialog
+          title={`Remove the external IP of ${instance.name}`}
+          confirmLabel="Remove"
+          onConfirm={removeExternalIp}
+          onClose={close}
+        >
+          <Alert severity="warning">
+            The instance can no longer be reached from the internet. An ephemeral address is released for good; a static
+            address stays reserved in the project.
+          </Alert>
+        </ConfirmDialog>
+      )}
       {dialog?.kind === 'labels' && <LabelsDialog project={project} instance={instance} onClose={close} />}
       {dialog?.kind === 'tags' && <TagsDialog project={project} instance={instance} onClose={close} />}
       {dialog?.kind === 'metadata' && <MetadataDialog project={project} instance={instance} onClose={close} />}
     </>
   );
+}
+
+function externalIpLabel(access: AccessConfig | undefined, status: string | undefined): string {
+  if (!access) return 'None';
+  if (access.natIP) return access.natIP;
+  return status === 'RUNNING' ? 'Allocating' : 'Ephemeral, assigned at start';
 }

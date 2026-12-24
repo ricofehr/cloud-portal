@@ -18,6 +18,13 @@ export interface MetadataItem {
   value?: string;
 }
 
+export interface AccessConfig {
+  name?: string;
+  type?: string;
+  /** The external address, absent until the platform allocates an ephemeral one. */
+  natIP?: string;
+}
+
 export interface Instance {
   name: string;
   /** Link to the instance's zone. */
@@ -26,7 +33,7 @@ export interface Instance {
   /** Link to the machine type. */
   machineType?: string;
   creationTimestamp?: string;
-  networkInterfaces?: { network?: string; subnetwork?: string; networkIP?: string }[];
+  networkInterfaces?: { network?: string; subnetwork?: string; networkIP?: string; accessConfigs?: AccessConfig[] }[];
   disks?: AttachedDisk[];
   tags?: { items?: string[]; fingerprint?: string };
   labels?: Record<string, string>;
@@ -52,7 +59,11 @@ export interface InstanceInput {
   tags: string[];
   labels: Record<string, string>;
   metadata: GuestMetadata;
+  externalIp: ExternalIpChoice;
 }
+
+/** No external address, an ephemeral one, or a reserved static address given by its IP. */
+export type ExternalIpChoice = { kind: 'none' } | { kind: 'ephemeral' } | { kind: 'static'; address: string };
 
 export type PowerAction = 'start' | 'stop' | 'reset';
 
@@ -100,8 +111,26 @@ export function internalIP(instance: Instance): string | undefined {
   return instance.networkInterfaces?.[0]?.networkIP;
 }
 
+export function accessConfigOf(instance: Instance): AccessConfig | undefined {
+  return instance.networkInterfaces?.[0]?.accessConfigs?.[0];
+}
+
+/** The access configuration a choice asks for, or nothing for no external address. */
+export function accessConfigFor(choice: ExternalIpChoice): AccessConfig | undefined {
+  if (choice.kind === 'none') return undefined;
+  return { name: EXTERNAL_ACCESS_CONFIG, type: 'ONE_TO_ONE_NAT', ...(choice.kind === 'static' ? { natIP: choice.address } : {}) };
+}
+
+export const EXTERNAL_ACCESS_CONFIG = 'External NAT';
+const NETWORK_INTERFACE = 'nic0';
+
 export function metadataItems(metadata: GuestMetadata): MetadataItem[] {
   return GUEST_METADATA_KEYS.filter((key) => metadata[key]).map((key) => ({ key, value: metadata[key] }));
+}
+
+function externalAccess(choice: ExternalIpChoice): AccessConfig[] | undefined {
+  const config = accessConfigFor(choice);
+  return config ? [config] : undefined;
 }
 
 export function createInstance(project: string, input: InstanceInput): Promise<Operation> {
@@ -125,7 +154,7 @@ export function createInstance(project: string, input: InstanceInput): Promise<O
       name: input.name,
       machineType: `zones/${input.zone}/machineTypes/${input.machineType}`,
       disks: [disk],
-      networkInterfaces: [{ subnetwork: input.subnetwork }],
+      networkInterfaces: [{ subnetwork: input.subnetwork, accessConfigs: externalAccess(input.externalIp) }],
       tags: input.tags.length > 0 ? { items: input.tags } : undefined,
       labels: input.labels,
       metadata: items.length > 0 ? { items } : undefined,
@@ -167,6 +196,21 @@ export function detachDisk(project: string, instance: Instance, deviceName: stri
   return api.post<Operation>('/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/detachDisk', {
     params: instanceParams(project, instance),
     query: { deviceName },
+  });
+}
+
+export function addAccessConfig(project: string, instance: Instance, choice: Exclude<ExternalIpChoice, { kind: 'none' }>): Promise<Operation> {
+  return api.post<Operation>('/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/addAccessConfig', {
+    params: instanceParams(project, instance),
+    query: { networkInterface: NETWORK_INTERFACE },
+    body: accessConfigFor(choice),
+  });
+}
+
+export function deleteAccessConfig(project: string, instance: Instance, config: AccessConfig): Promise<Operation> {
+  return api.post<Operation>('/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/deleteAccessConfig', {
+    params: instanceParams(project, instance),
+    query: { networkInterface: NETWORK_INTERFACE, accessConfig: config.name ?? EXTERNAL_ACCESS_CONFIG },
   });
 }
 

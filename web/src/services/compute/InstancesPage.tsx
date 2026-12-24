@@ -10,7 +10,7 @@ import { type Column, DataTable } from '../../components/DataTable';
 import { ErrorState } from '../../components/ErrorState';
 import { PageHeader } from '../../components/PageHeader';
 import { CreateInstanceDialog } from './CreateInstanceDialog';
-import { type Instance, internalIP, useInstances } from './instances';
+import { accessConfigOf, type Instance, internalIP, useInstances } from './instances';
 import { nameOf } from './names';
 
 export function InstancesPage({ project }: { project: string }) {
@@ -36,6 +36,7 @@ export function InstancesPage({ project }: { project: string }) {
     { header: 'Status', render: (instance) => instance.status },
     { header: 'Machine type', render: (instance) => nameOf(instance.machineType) },
     { header: 'Internal IP', render: internalIP },
+    { header: 'External IP', render: (instance) => accessConfigOf(instance)?.natIP },
     {
       header: 'Labels',
       render: (instance) => (

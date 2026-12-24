@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, test } from 'vitest';
-import { apiError, type Backend, disk, image, LINK, project, startBackend, subnetwork } from '../../test/backend';
+import { address, apiError, type Backend, disk, image, LINK, project, startBackend, subnetwork } from '../../test/backend';
 import { renderConsole } from '../../test/render';
 import { RESOURCE_NAME_RULE } from './names';
 
@@ -23,6 +23,15 @@ function startWithProject(): Backend {
     disk('my-project', 'us-central1-a', 'busy-1', { users: [`${LINK}/projects/my-project/zones/us-central1-a/instances/x`] }),
     disk('my-project', 'us-central1-a', 'creating-1', { status: 'CREATING' }),
     disk('my-project', 'europe-west1-b', 'eu-root'),
+  ];
+  backend.addresses['my-project'] = [
+    address('my-project', 'us-central1', 'web-ip', { address: '203.0.113.10' }),
+    address('my-project', 'us-central1', 'busy-ip', {
+      address: '203.0.113.11',
+      status: 'IN_USE',
+      users: [`${LINK}/projects/my-project/zones/us-central1-a/instances/x`],
+    }),
+    address('my-project', 'europe-west1', 'eu-ip', { address: '203.0.113.12' }),
   ];
   return backend;
 }
@@ -233,4 +242,82 @@ test('ssh keys and cloud-init user data are sent under their metadata keys', asy
       { key: 'user-data', value: 'package_update: true' },
     ],
   });
+});
+
+async function fillImage() {
+  await choose(/^Image project/, 'debian-cloud');
+  await choose(/^Image$/, 'debian-12 (family)');
+}
+
+const networkInterface = (backend: Backend) =>
+  (backend.sent('POST', INSERT)[0]?.body as { networkInterfaces: Record<string, unknown>[] }).networkInterfaces[0];
+
+test('an instance is created without external IP when the choice is left as it is', async () => {
+  const backend = startWithProject();
+  renderConsole(PAGE);
+  await openDialog();
+
+  await fillBasics('web-8');
+  await fillImage();
+  expect(screen.getByRole('combobox', { name: /^External IP/ })).toHaveTextContent('None');
+  await userEvent.click(screen.getByRole('button', { name: 'Create' }));
+
+  await waitFor(() => expect(backend.sent('POST', INSERT)).toHaveLength(1));
+  expect(networkInterface(backend)).not.toHaveProperty('accessConfigs');
+});
+
+test('an instance created with an ephemeral external IP gets one access configuration naming no address', async () => {
+  const backend = startWithProject();
+  renderConsole(PAGE);
+  await openDialog();
+
+  await fillBasics('web-9');
+  await fillImage();
+  await choose(/^External IP/, 'Ephemeral');
+  await userEvent.click(screen.getByRole('button', { name: 'Create' }));
+
+  expect(await screen.findByText('Creating instance web-9 succeeded')).toBeInTheDocument();
+  expect(networkInterface(backend)?.accessConfigs).toEqual([{ name: 'External NAT', type: 'ONE_TO_ONE_NAT' }]);
+  const created = backend.instances['my-project']!.find((found) => found.name === 'web-9');
+  expect(created?.networkInterfaces?.[0]?.accessConfigs?.[0]?.natIP).toMatch(/^203\.0\.113\./);
+});
+
+test('only the reserved addresses of the zone region are offered, and the chosen one is given to the instance', async () => {
+  const backend = startWithProject();
+  renderConsole(PAGE);
+  await openDialog();
+
+  await fillBasics('web-10');
+  await fillImage();
+  await userEvent.click(screen.getByRole('combobox', { name: /^External IP/ }));
+  expect(await screen.findByRole('option', { name: 'web-ip (203.0.113.10)' })).toBeInTheDocument();
+  expect(screen.queryByRole('option', { name: /busy-ip/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole('option', { name: /eu-ip/ })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('option', { name: 'web-ip (203.0.113.10)' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Create' }));
+
+  expect(await screen.findByText('Creating instance web-10 succeeded')).toBeInTheDocument();
+  expect(networkInterface(backend)?.accessConfigs).toEqual([
+    { name: 'External NAT', type: 'ONE_TO_ONE_NAT', natIP: '203.0.113.10' },
+  ]);
+  const used = backend.addresses['my-project']!.find((found) => found.name === 'web-ip');
+  expect(used?.status).toBe('IN_USE');
+  expect(used?.users).toEqual([`${LINK}/projects/my-project/zones/us-central1-a/instances/web-10`]);
+});
+
+test('a zone of another region resets a static external IP and offers that region addresses', async () => {
+  startWithProject();
+  renderConsole(PAGE);
+  await openDialog();
+
+  await fillBasics('web-11');
+  await choose(/^External IP/, 'web-ip (203.0.113.10)');
+  await choose(/^Zone/, 'us-central1-b');
+  expect(screen.getByRole('combobox', { name: /^External IP/ })).toHaveTextContent('web-ip (203.0.113.10)');
+
+  await choose(/^Zone/, 'europe-west1-b');
+  expect(screen.getByRole('combobox', { name: /^External IP/ })).toHaveTextContent('None');
+  await userEvent.click(screen.getByRole('combobox', { name: /^External IP/ }));
+  expect(await screen.findByRole('option', { name: 'eu-ip (203.0.113.12)' })).toBeInTheDocument();
+  expect(screen.queryByRole('option', { name: /web-ip/ })).not.toBeInTheDocument();
 });
