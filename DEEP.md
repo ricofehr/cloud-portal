@@ -462,7 +462,8 @@ No global state library, no CSS framework beyond MUI, nothing loaded from a CDN.
 - **The end-to-end suite covers the main journey, not every page**: editing, disabling,
   revoking and the roles pages stay with the component tests. It pins one cloud-in-k8s commit,
   moved by hand.
-- **No numbered releases.** The image and the chart are published per commit.
+- **Releases carry no artifacts of their own.** Tags and GitHub releases mark merged features and
+  fixes; the image and the chart are published per commit.
 - **One replica.** Sessions live in memory. A shared session store is the way to more replicas.
 - **Actions are not hidden** when the person lacks a permission; the platform's answer is shown.
 - **Services.** Projects, IAM, Compute Engine's VM instances, disks and images, and VPC networks,
