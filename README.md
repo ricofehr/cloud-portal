@@ -149,20 +149,32 @@ Code, opencode and Antigravity (`agy`), with no configuration needed in your hom
 | `.agents/` | Skills shared by every harness (`new-task`, `post-impl-check`, `push-pr`, `openspec-*`), and the agents and rules for `agy`. |
 | `.claude/` | Claude Code agents, settings, helper scripts, and links to the shared skills. |
 | `.opencode/` | The agents for opencode. |
-| `.github/workflows/` | `ci` (lint, tests, image, chart install, end-to-end on kind) and `openspec-archive` (archives merged changes). |
+| `.github/workflows/` | `ci` (lint, tests, image, chart install, end-to-end on kind), `openspec-archive` (archives merged changes), `release` and `release-notes` (see [Releases](#releases)). |
 
 Start a task with `/new-task <what you want>` (Claude Code) or by asking the agent to run the
 `new-task` skill. Prerequisites: `git`, `gh` (authenticated), and the `openspec` CLI.
 
-The `openspec-archive` workflow needs the `OPENSPEC_ARCHIVE_TOKEN` repository secret: a
-fine-grained token with *Contents* and *Pull requests* read/write on this repository, stored
-with `gh secret set OPENSPEC_ARCHIVE_TOKEN` (it prompts for the value).
+The `openspec-archive` workflow, and the `release` workflow for its notes PR, need the
+`OPENSPEC_ARCHIVE_TOKEN` repository secret: a fine-grained token with *Contents* and *Pull
+requests* read/write on this repository, stored with `gh secret set OPENSPEC_ARCHIVE_TOKEN` (it
+prompts for the value).
 
 ## Limits
 
 - **One replica.** Sessions are kept in the portal's memory, and a restart signs everyone out.
-- **No numbered releases.** The image and the chart are published per commit of the default
-  branch.
+- **Releases carry no artifacts of their own.** Merged features and fixes are tagged and released
+  (see [Releases](#releases)), but the image and the chart are published per commit of the default
+  branch: install a release through its commit's chart version.
+
+## Releases
+
+Every merged pull request whose title is `feat` (minor), `fix` (patch) or `<type>!` (breaking) is
+tagged `vX.Y.Z` on its merge commit and released by `.github/workflows/release.yml`, from the
+one-line bullets it adds to `CHANGELOG/unreleased.md` (the `release-notes` check fails such a PR
+without them). The notes then move to `CHANGELOG/CHANGELOG-X.Y.md`. The PR title's type picks the
+bump, so pull requests are squash-merged with their title; any other type (`chore`, `ci`, `docs`,
+…) cuts no release. The history is backfilled from `v0.1.0`. The project is pre-1.0: the major
+version stays 0, so avoid `!` titles until it is declared stable.
 
 ## License
 
